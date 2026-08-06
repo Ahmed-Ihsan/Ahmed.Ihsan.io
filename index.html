@@ -2,22 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI OS — Ahmed Ihsan | Software Developer</title>
 <!-- ============================================================
      AI OS — Ahmed Ihsan Portfolio Operating System
      Single-file build : HTML + CSS + JS
-     Sections          : Home / About / Projects / Skills /
-                         Experience / Certificates / Blog / Contact
+     Improved for mobile responsiveness & touch interaction
      ============================================================ -->
 <style>
 /* ================= ROOT / VARIABLES ================= */
 :root
 {
   --bg: #04060c;
-  --panel: rgba(9, 14, 27, .84);
-  --panel-2: rgba(13, 20, 38, .72);
-  --panel-3: rgba(30, 41, 59, .70);
+  --panel: rgba(9, 14, 27, .88);
+  --panel-2: rgba(13, 20, 38, .76);
+  --panel-3: rgba(30, 41, 59, .72);
   --border: rgba(148, 163, 184, .14);
   --border-2: rgba(148, 163, 184, .28);
   --text: #e2e8f0;
@@ -40,6 +39,9 @@
   --radius-sm: 10px;
   --shadow: 0 24px 60px rgba(0, 0, 0, .45);
   --blur: blur(14px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --dock-h: 68px;
 }
 /* ================= RESET ================= */
 *
@@ -47,10 +49,12 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 html
 {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 body
 {
@@ -58,7 +62,9 @@ body
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
+  overscroll-behavior: none;
 }
 a
 {
@@ -72,6 +78,11 @@ button
   background: none;
   color: inherit;
   cursor: pointer;
+  touch-action: manipulation;
+}
+input, textarea
+{
+  font-size: 16px !important; /* prevents iOS zoom on focus */
 }
 ul
 {
@@ -84,8 +95,8 @@ ul
 /* scrollbars */
 ::-webkit-scrollbar
 {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track
 {
@@ -93,41 +104,43 @@ ul
 }
 ::-webkit-scrollbar-thumb
 {
-  background: rgba(148, 163, 184, .25);
+  background: rgba(148, 163, 184, .22);
   border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover
 {
-  background: rgba(148, 163, 184, .4);
+  background: rgba(148, 163, 184, .38);
 }
 /* ================= BOOT SCREEN ================= */
 #boot
 {
   position: fixed;
   inset: 0;
-  z-index: 999;
+  z-index: 9999;
   background: #020409;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 26px;
+  gap: 22px;
   transition: opacity .6s ease, visibility .6s;
+  padding: 20px;
 }
 #boot.done
 {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
 #boot .logo
 {
-  width: 74px;
-  height: 74px;
-  border-radius: 20px;
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
   background: linear-gradient(135deg, #0ea5e9, #7c6cf0);
   display: grid;
   place-items: center;
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 800;
   color: #fff;
   box-shadow: 0 0 60px rgba(14, 165, 233, .45);
@@ -136,19 +149,22 @@ ul
 #bootLog
 {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 11px;
   color: var(--green);
-  width: min(560px, 86vw);
-  height: 150px;
+  width: 100%;
+  max-width: 420px;
+  height: 120px;
   overflow: hidden;
   white-space: pre-wrap;
   text-align: left;
   opacity: .9;
+  line-height: 1.6;
 }
 #bootBar
 {
-  width: min(420px, 70vw);
-  height: 5px;
+  width: 80%;
+  max-width: 320px;
+  height: 4px;
   border-radius: 99px;
   background: rgba(148, 163, 184, .15);
   overflow: hidden;
@@ -179,6 +195,7 @@ ul
   width: 100%;
   height: 100%;
   z-index: -1;
+  pointer-events: none;
 }
 /* ================= MENU BAR ================= */
 .menubar
@@ -187,13 +204,16 @@ ul
   top: 0;
   left: 0;
   right: 0;
-  height: 52px;
+  height: calc(48px + var(--safe-top));
+  padding-top: var(--safe-top);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 26px;
-  background: rgba(3, 7, 14, .72);
+  padding-left: 16px;
+  padding-right: 16px;
+  background: rgba(3, 7, 14, .78);
   backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border-bottom: 1px solid rgba(148, 163, 184, .08);
   z-index: 100;
 }
@@ -201,50 +221,57 @@ ul
 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 .menubar .brand .badge
 {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
   background: linear-gradient(135deg, #0ea5e9, #7c6cf0);
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
 }
 .menubar .right
 {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 12px;
 }
 #clock
 {
   font-weight: 600;
-  letter-spacing: .3px;
-  font-size: 14px;
+  letter-spacing: .2px;
+  font-size: 13px;
 }
 .menubar svg
 {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
+}
+/* Hide weather/wifi icons on small mobile */
+@media (max-width: 500px)
+{
+  .menubar .right svg { display: none; }
+  .menubar .right { gap: 8px; }
+  #dateStr { display: none; }
 }
 /* ================= DESKTOP GRID ================= */
 .desktop
 {
   display: grid;
-  grid-template-columns: 218px minmax(0, 1fr) 385px;
-  gap: 26px;
-  max-width: 1720px;
+  grid-template-columns: 218px minmax(0, 1fr) 360px;
+  gap: 22px;
+  max-width: 1680px;
   margin: 0 auto;
-  padding: 78px 40px 150px;
+  padding: calc(72px + var(--safe-top)) 32px calc(130px + var(--safe-bottom));
 }
 /* ================= SIDEBAR ================= */
 .sidebar
@@ -252,23 +279,26 @@ ul
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 24px 14px 16px;
+  padding: 20px 12px 14px;
   display: flex;
   flex-direction: column;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   height: fit-content;
   position: sticky;
-  top: 76px;
+  top: calc(70px + var(--safe-top));
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
 }
 .avatar
 {
-  width: 88px;
-  height: 88px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
-  margin: 0 auto 14px;
+  margin: 0 auto 12px;
   overflow: hidden;
   border: 1px solid var(--border);
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, .08);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .08);
 }
 .avatar svg
 {
@@ -279,30 +309,30 @@ ul
 .sidebar .name
 {
   text-align: center;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 .sidebar .role
 {
   text-align: center;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
-  margin: 4px 0 10px;
+  margin: 3px 0 8px;
 }
 .status
 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  font-size: 12px;
+  gap: 6px;
+  font-size: 11.5px;
   color: var(--green);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .status i
 {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--green);
   box-shadow: 0 0 8px var(--green);
@@ -312,31 +342,33 @@ ul
 {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 .nav a
 {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   transition: .2s;
   cursor: pointer;
+  min-height: 42px;
 }
 .nav a svg
 {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   flex: none;
 }
-.nav a:hover
+.nav a:hover,
+.nav a:active
 {
   color: var(--text);
-  background: rgba(148, 163, 184, .07);
+  background: rgba(148, 163, 184, .08);
 }
 .nav a.active
 {
@@ -349,8 +381,8 @@ ul
 }
 .side-foot
 {
-  margin-top: 22px;
-  padding: 12px 14px 0;
+  margin-top: 18px;
+  padding: 10px 12px 0;
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
@@ -361,10 +393,15 @@ ul
   width: 18px;
   height: 18px;
   cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  margin: -8px;
 }
-.side-foot svg:hover
+.side-foot svg:hover,
+.side-foot svg:active
 {
   color: var(--text);
+  background: rgba(148, 163, 184, .08);
 }
 /* ================= WINDOW BASE ================= */
 .window
@@ -373,6 +410,7 @@ ul
   border: 1px solid var(--border);
   border-radius: var(--radius);
   backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   box-shadow: var(--shadow);
   overflow: hidden;
   position: relative;
@@ -386,11 +424,13 @@ ul
   position: relative;
   display: flex;
   align-items: center;
-  height: 46px;
-  padding: 0 16px;
+  height: 42px;
+  padding: 0 14px;
   border-bottom: 1px solid rgba(148, 163, 184, .08);
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
 .titlebar:active
 {
@@ -399,12 +439,12 @@ ul
 .dots
 {
   display: flex;
-  gap: 8px;
+  gap: 7px;
 }
 .dots span
 {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
 }
 .dots span:nth-child(1) { background: var(--red); }
@@ -416,26 +456,40 @@ ul
   left: 50%;
   transform: translateX(-50%);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .titlebar .expand
 {
   margin-left: auto;
   color: var(--muted);
+  padding: 6px;
+  border-radius: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+}
+.titlebar .expand:active
+{
+  background: rgba(148, 163, 184, .1);
 }
 .titlebar .expand svg
 {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 /* section containers */
 .section
 {
   display: none;
   flex-direction: column;
-  gap: 26px;
-  animation: winIn .45s ease;
+  gap: 22px;
+  animation: winIn .4s ease;
 }
 .section.on
 {
@@ -446,7 +500,7 @@ ul
   from
   {
     opacity: 0;
-    transform: translateY(14px) scale(.985);
+    transform: translateY(10px) scale(.99);
   }
   to
   {
@@ -458,14 +512,14 @@ ul
 .hero
 {
   display: grid;
-  grid-template-columns: 1.05fr .95fr;
-  padding: 38px 40px 0;
+  grid-template-columns: 1fr;
+  padding: 28px 24px 0;
   position: relative;
 }
 .hi
 {
   font-family: var(--mono);
-  font-size: 20px;
+  font-size: 16px;
   color: var(--text-2);
 }
 .hi .pr
@@ -475,37 +529,38 @@ ul
 .name-big
 {
   font-family: var(--mono);
-  font-size: 44px;
+  font-size: clamp(28px, 6vw, 44px);
   font-weight: 700;
-  margin: 12px 0 26px;
+  margin: 8px 0 18px;
   background: linear-gradient(90deg, #7c6cf0 0%, #c084fc 50%, #f472b6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  line-height: 1.2;
 }
 .tagline
 {
   font-family: var(--mono);
-  font-size: 16.5px;
-  line-height: 1.8;
+  font-size: clamp(13px, 3vw, 16px);
+  line-height: 1.7;
   color: var(--text-2);
-  min-height: 96px;
+  min-height: 70px;
 }
 .tagline .g { color: var(--green); }
 .tagline .b { color: var(--blue); }
 .cursor
 {
   display: inline-block;
-  width: 10px;
-  height: 19px;
+  width: 8px;
+  height: 16px;
   background: var(--text-2);
   vertical-align: middle;
   animation: blink 1.1s steps(1) infinite;
 }
 .cursor.sm
 {
-  width: 8px;
-  height: 15px;
+  width: 7px;
+  height: 14px;
 }
 @keyframes blink
 {
@@ -513,15 +568,14 @@ ul
 }
 .whoami
 {
-  margin-top: 26px;
-  max-width: 480px;
+  margin-top: 18px;
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px 20px;
+  padding: 14px 16px;
   font-family: var(--mono);
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 12.5px;
+  line-height: 1.7;
   color: var(--text-2);
 }
 .whoami .cmd
@@ -532,7 +586,8 @@ ul
 .space
 {
   position: relative;
-  min-height: 380px;
+  min-height: 320px;
+  display: none; /* Hidden by default, shown on desktop */
 }
 .space::before
 {
@@ -553,8 +608,8 @@ ul
   position: absolute;
   top: 26px;
   right: 60px;
-  width: 300px;
-  height: 300px;
+  width: 260px;
+  height: 260px;
   border-radius: 50%;
   background: radial-gradient(circle at 33% 28%, #9d8ce0 0%, #6d5bc8 22%, #3a2f7a 48%, #1a1747 70%, #0b0a26 100%);
   box-shadow: inset -28px -24px 60px rgba(0, 0, 0, .65), 0 0 70px rgba(124, 58, 237, .22);
@@ -570,8 +625,8 @@ ul
   position: absolute;
   top: 150px;
   right: -10px;
-  width: 430px;
-  height: 150px;
+  width: 380px;
+  height: 130px;
   border-radius: 50%;
   border: 1.5px solid rgba(251, 146, 60, .55);
   transform: rotate(-16deg);
@@ -580,18 +635,18 @@ ul
 {
   border-style: dotted;
   border-color: rgba(167, 139, 250, .4);
-  width: 470px;
-  height: 180px;
+  width: 420px;
+  height: 160px;
   top: 130px;
   right: -30px;
 }
 .moon
 {
   position: absolute;
-  top: 255px;
-  right: 255px;
-  width: 52px;
-  height: 52px;
+  top: 240px;
+  right: 230px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #4b3f86, #221c4d 60%, #100e2c);
 }
@@ -599,48 +654,48 @@ ul
 .actions
 {
   grid-column: 1 / -1;
-  display: flex;
-  margin: 28px 0 26px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 22px 0 20px;
+  background: rgba(13, 20, 38, .55);
   border: 1px solid var(--border);
   border-radius: 14px;
-  overflow: hidden;
-  background: rgba(13, 20, 38, .55);
+  padding: 10px;
 }
 .actions button
 {
-  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 18px 6px;
-  border-right: 1px solid var(--border);
+  gap: 8px;
+  padding: 14px 10px;
+  border-radius: 10px;
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   transition: .2s;
+  min-height: 48px;
 }
-.actions button:last-child
+.actions button:hover,
+.actions button:active
 {
-  border-right: none;
-}
-.actions button:hover
-{
-  background: rgba(56, 189, 248, .07);
+  background: rgba(56, 189, 248, .08);
   color: var(--text);
 }
 .actions svg
 {
-  width: 19px;
-  height: 19px;
+  width: 17px;
+  height: 17px;
+  flex: none;
 }
 /* ================= CARD GRIDS ================= */
 .cards
 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  padding: 24px;
+  gap: 14px;
+  padding: 20px;
 }
 .cards.c3
 {
@@ -655,29 +710,30 @@ ul
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 11px;
   transition: .2s;
 }
-.card:hover
+.card:hover,
+.card:active
 {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--border-2);
 }
 .tile
 {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
 }
 .tile svg
 {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 .t-purple { background: rgba(167, 139, 250, .14); color: var(--purple); }
 .t-green  { background: rgba(74, 222, 128, .13);  color: var(--green); }
@@ -686,134 +742,147 @@ ul
 .t-pink   { background: rgba(244, 114, 182, .13); color: var(--pink); }
 .card h3
 {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
 }
 .card p
 {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 .card .ext
 {
   margin-top: auto;
   align-self: flex-end;
   color: var(--muted);
+  padding: 6px;
+  border-radius: 6px;
+}
+.card .ext:active
+{
+  background: rgba(148, 163, 184, .1);
 }
 .card .ext svg
 {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 .card .tagrow
 {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 .mini-tag
 {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--blue);
   background: rgba(56, 189, 248, .08);
   border: 1px solid rgba(56, 189, 248, .2);
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 5px;
 }
 /* window inner paddings */
 .win-body
 {
-  padding: 26px 28px;
+  padding: 20px 22px;
 }
 .win-head
 {
-  padding: 22px 28px 0;
+  padding: 20px 22px 0;
 }
 .win-head h2
 {
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
+  line-height: 1.3;
 }
 .win-head p
 {
   color: var(--muted);
-  font-size: 13.5px;
-  margin-top: 6px;
+  font-size: 12.5px;
+  margin-top: 5px;
 }
 /* ================= STATS ================= */
 .stats
 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  padding: 0 24px 24px;
+  gap: 12px;
+  padding: 0 20px 20px;
 }
 .stat
 {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
+  border-radius: 12px;
+  padding: 14px 8px;
   text-align: center;
 }
 .stat b
 {
   display: block;
   font-family: var(--mono);
-  font-size: 30px;
+  font-size: clamp(20px, 4vw, 28px);
   font-weight: 700;
   color: var(--accent);
 }
 .stat span
 {
-  font-size: 12px;
+  font-size: 10.5px;
   color: var(--muted);
+  line-height: 1.3;
+  display: block;
+  margin-top: 2px;
 }
 /* ================= ABOUT ================= */
 .about-grid
 {
   display: grid;
   grid-template-columns: 1.2fr .8fr;
-  gap: 22px;
-  padding: 24px;
+  gap: 18px;
+  padding: 20px;
 }
 .about-card
 {
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 22px;
+  padding: 18px;
 }
 .about-card h3
 {
-  font-size: 15px;
-  margin-bottom: 12px;
+  font-size: 14px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 .about-card h3 svg
 {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   color: var(--blue);
+  flex: none;
 }
 .about-card p
 {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--text-2);
-  line-height: 1.75;
+  line-height: 1.7;
 }
 .kv
 {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px dashed rgba(148, 163, 184, .15);
-  font-size: 13px;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, .12);
+  font-size: 12.5px;
 }
 .kv:last-child
 {
@@ -823,8 +892,10 @@ ul
 {
   color: var(--muted);
   font-weight: 500;
+  flex: none;
 }
-.kv a
+.kv a,
+.kv span
 {
   color: var(--blue);
   word-break: break-all;
@@ -837,19 +908,19 @@ ul
 /* language bars */
 .bar
 {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .bar .lbl
 {
   display: flex;
   justify-content: space-between;
-  font-size: 12.5px;
-  margin-bottom: 6px;
+  font-size: 12px;
+  margin-bottom: 5px;
   color: var(--text-2);
 }
 .bar .track
 {
-  height: 7px;
+  height: 6px;
   border-radius: 99px;
   background: rgba(148, 163, 184, .12);
   overflow: hidden;
@@ -867,72 +938,77 @@ ul
 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  padding: 24px;
+  gap: 18px;
+  padding: 20px;
 }
 .chips
 {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 .chip
 {
   background: var(--panel-3);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 15px;
-  font-size: 12.5px;
+  border-radius: 9px;
+  padding: 8px 13px;
+  font-size: 12px;
   color: var(--text-2);
   transition: .2s;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
 }
-.chip:hover
+.chip:hover,
+.chip:active
 {
   border-color: var(--border-2);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 .course
 {
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
 }
 .course h4
 {
-  font-size: 13.5px;
-  margin-bottom: 8px;
+  font-size: 13px;
+  margin-bottom: 7px;
   display: flex;
   gap: 8px;
   align-items: center;
 }
 .course h4 i
 {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 3px;
   background: var(--accent);
+  flex: none;
 }
 .course p
 {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 /* ================= EXPERIENCE TIMELINE ================= */
 .timeline
 {
-  padding: 26px 30px 30px;
+  padding: 22px 24px 26px;
   position: relative;
 }
 .timeline::before
 {
   content: "";
   position: absolute;
-  left: 39px;
-  top: 40px;
-  bottom: 40px;
+  left: 31px;
+  top: 36px;
+  bottom: 36px;
   width: 2px;
   background: linear-gradient(180deg, var(--blue), var(--purple), var(--pink));
   opacity: .5;
@@ -940,7 +1016,7 @@ ul
 .t-item
 {
   position: relative;
-  padding: 0 0 26px 52px;
+  padding: 0 0 22px 42px;
 }
 .t-item:last-child
 {
@@ -949,39 +1025,40 @@ ul
 .t-item .dot
 {
   position: absolute;
-  left: 32px;
+  left: 24px;
   top: 4px;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--bg);
-  border: 3px solid var(--blue);
-  box-shadow: 0 0 12px rgba(56, 189, 248, .5);
+  border: 2.5px solid var(--blue);
+  box-shadow: 0 0 10px rgba(56, 189, 248, .4);
 }
 .t-item .when
 {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 10.5px;
   color: var(--blue);
   background: rgba(56, 189, 248, .1);
-  border: 1px solid rgba(56, 189, 248, .25);
-  padding: 3px 10px;
+  border: 1px solid rgba(56, 189, 248, .2);
+  padding: 2px 9px;
   border-radius: 99px;
   display: inline-block;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 .t-item h3
 {
-  font-size: 15.5px;
-  margin-bottom: 8px;
+  font-size: 14.5px;
+  margin-bottom: 7px;
 }
 .t-item ul li
 {
-  font-size: 12.8px;
+  font-size: 12px;
   color: var(--muted);
-  line-height: 1.8;
-  padding-left: 18px;
+  line-height: 1.7;
+  padding-left: 16px;
   position: relative;
+  margin-bottom: 3px;
 }
 .t-item ul li::before
 {
@@ -995,43 +1072,45 @@ ul
 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+  padding: 20px;
 }
 .cert
 {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
+  border-radius: 12px;
+  padding: 16px 10px;
   text-align: center;
   transition: .2s;
 }
-.cert:hover
+.cert:hover,
+.cert:active
 {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: rgba(254, 188, 46, .4);
 }
 .cert .medal
 {
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 10px;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 8px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: rgba(254, 188, 46, .12);
   color: var(--yellow);
-  font-size: 20px;
+  font-size: 18px;
 }
 .cert h4
 {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.3;
 }
 .cert span
 {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--muted);
 }
 /* ================= CONTACT ================= */
@@ -1039,19 +1118,20 @@ ul
 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  padding: 24px;
+  gap: 18px;
+  padding: 20px;
 }
 .field
 {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .field label
 {
   display: block;
   font-size: 12px;
   color: var(--muted);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
+  font-weight: 500;
 }
 .field input,
 .field textarea
@@ -1060,36 +1140,46 @@ ul
   background: rgba(13, 20, 38, .8);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   color: var(--text);
   font-family: var(--sans);
-  font-size: 13.5px;
+  font-size: 16px;
   outline: none;
   transition: .2s;
+  min-height: 46px;
+}
+.field textarea
+{
+  min-height: 100px;
+  resize: vertical;
 }
 .field input:focus,
 .field textarea:focus
 {
   border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, .15);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
 }
 .btn
 {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  justify-content: center;
+  gap: 8px;
   background: linear-gradient(90deg, var(--blue-2), var(--purple-2));
   color: #fff;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
-  padding: 11px 20px;
+  padding: 12px 22px;
   border-radius: 10px;
   transition: .2s;
+  min-height: 48px;
+  width: 100%;
 }
-.btn:hover
+.btn:hover,
+.btn:active
 {
   filter: brightness(1.15);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 .btn.ghost
 {
@@ -1101,31 +1191,33 @@ ul
 {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
 .widget
 {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .w-head
 {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 9px;
+  margin-bottom: 12px;
 }
 .w-head svg
 {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 .w-head h4
 {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 .w-head .menu
@@ -1134,6 +1226,16 @@ ul
   color: var(--muted);
   letter-spacing: 2px;
   cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+}
+.w-head .menu:active
+{
+  background: rgba(148, 163, 184, .08);
 }
 .about-body
 {
@@ -1143,32 +1245,34 @@ ul
 }
 .about-body p
 {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--text-2);
-  line-height: 1.65;
+  line-height: 1.6;
   flex: 1;
 }
 .hacker
 {
   flex: none;
-  width: 140px;
-  filter: drop-shadow(0 0 6px rgba(59, 130, 246, .55));
+  width: 100px;
+  filter: drop-shadow(0 0 5px rgba(59, 130, 246, .45));
 }
 .readmore
 {
-  margin-top: 16px;
+  margin-top: 14px;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   background: var(--panel-3);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 15px;
-  font-size: 13px;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: 12.5px;
   font-weight: 500;
   transition: .2s;
+  min-height: 38px;
 }
-.readmore:hover
+.readmore:hover,
+.readmore:active
 {
   background: rgba(51, 65, 85, .9);
 }
@@ -1176,32 +1280,34 @@ ul
 {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 .oss p
 {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--text-2);
-  line-height: 1.6;
+  line-height: 1.55;
   flex: 1;
 }
 .cube
 {
   flex: none;
-  width: 82px;
-  filter: drop-shadow(0 0 8px rgba(74, 222, 128, .45));
+  width: 68px;
+  filter: drop-shadow(0 0 6px rgba(74, 222, 128, .4));
 }
 /* terminal widget */
 .term
 {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-2);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 300px;
+  gap: 6px;
+  max-height: 250px;
   overflow-y: auto;
+  padding: 4px 0;
+  -webkit-overflow-scrolling: touch;
 }
 .term .p
 {
@@ -1215,12 +1321,12 @@ ul
 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .fline svg
 {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   color: var(--blue);
   flex: none;
 }
@@ -1229,7 +1335,13 @@ ul
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.prompt span.p
+{
+  flex: none;
 }
 .prompt input
 {
@@ -1239,40 +1351,105 @@ ul
   outline: none;
   color: var(--text-2);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 12px;
+  min-height: 36px;
+  padding: 4px 0;
+}
+/* ================= MOBILE BOTTOM NAV ================= */
+.mobile-nav
+{
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(64px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(3, 7, 14, .92);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-top: 1px solid rgba(148, 163, 184, .1);
+  z-index: 100;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.mobile-nav::-webkit-scrollbar { display: none; }
+.mobile-nav-inner
+{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  height: 64px;
+  min-width: 100%;
+  justify-content: center;
+}
+.mobile-nav a
+{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 500;
+  min-width: 56px;
+  min-height: 48px;
+  transition: .2s;
+  flex: none;
+}
+.mobile-nav a svg
+{
+  width: 20px;
+  height: 20px;
+}
+.mobile-nav a.active
+{
+  color: var(--blue);
+  background: rgba(56, 189, 248, .1);
+}
+.mobile-nav a:active
+{
+  transform: scale(.94);
 }
 /* ================= DOCK ================= */
 .dock
 {
   position: fixed;
   left: 50%;
-  bottom: 22px;
+  bottom: 18px;
   transform: translateX(-50%);
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
-  padding: 14px 20px;
-  background: rgba(10, 16, 30, .55);
-  border: 1px solid rgba(148, 163, 184, .15);
-  border-radius: 22px;
+  padding: 10px 16px;
+  background: rgba(10, 16, 30, .6);
+  border: 1px solid rgba(148, 163, 184, .12);
+  border-radius: 20px;
   backdrop-filter: blur(20px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
   z-index: 90;
 }
 .dock .app
 {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   cursor: pointer;
   transition: .18s;
   position: relative;
 }
-.dock .app:hover
+.dock .app:active
 {
-  transform: translateY(-7px) scale(1.06);
+  transform: scale(.9);
 }
 .dock .app svg
 {
@@ -1283,7 +1460,7 @@ ul
 {
   content: "";
   position: absolute;
-  bottom: -8px;
+  bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
   width: 4px;
@@ -1296,11 +1473,13 @@ ul
 {
   position: fixed;
   z-index: 200;
-  min-width: 210px;
-  background: rgba(10, 16, 30, .92);
+  min-width: 200px;
+  max-width: calc(100vw - 32px);
+  background: rgba(10, 16, 30, .94);
   border: 1px solid var(--border-2);
   border-radius: 12px;
   backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 6px;
   display: none;
   box-shadow: var(--shadow);
@@ -1309,15 +1488,17 @@ ul
 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
   text-align: left;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 8px;
   font-size: 13px;
   color: var(--text-2);
+  min-height: 40px;
 }
-#ctxMenu button:hover
+#ctxMenu button:hover,
+#ctxMenu button:active
 {
   background: rgba(56, 189, 248, .12);
   color: var(--text);
@@ -1326,30 +1507,127 @@ ul
 {
   border: none;
   border-top: 1px solid var(--border);
-  margin: 5px 8px;
+  margin: 4px 8px;
 }
 /* ================= TOAST ================= */
 #toast
 {
   position: fixed;
-  top: 66px;
-  right: 26px;
+  top: calc(60px + var(--safe-top));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%) translateY(-20px);
   z-index: 300;
-  background: rgba(10, 16, 30, .92);
+  background: rgba(10, 16, 30, .94);
   border: 1px solid var(--border-2);
   border-left: 3px solid var(--green);
   border-radius: 12px;
-  padding: 12px 18px;
+  padding: 11px 18px;
   font-size: 13px;
   color: var(--text-2);
-  transform: translateX(120%);
-  transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s, transform .3s, visibility .3s;
+  max-width: calc(100vw - 32px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #toast.show
 {
-  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+/* ================= MOBILE BOTTOM SHEET NAV ================= */
+.sheet-overlay
+{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 500;
+  opacity: 0;
+  visibility: hidden;
+  transition: .3s;
+}
+.sheet-overlay.open
+{
+  opacity: 1;
+  visibility: visible;
+}
+.bottom-sheet
+{
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 501;
+  background: rgba(10, 16, 30, .97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-2);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 16px calc(20px + var(--safe-bottom));
+  transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.2, .9, .3, 1.1);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.bottom-sheet.open
+{
+  transform: translateY(0);
+}
+.sheet-handle
+{
+  width: 36px;
+  height: 4px;
+  background: rgba(148, 163, 184, .3);
+  border-radius: 99px;
+  margin: 0 auto 16px;
+}
+.sheet-nav
+{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.sheet-nav a
+{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: 14px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  min-height: 72px;
+  transition: .2s;
+}
+.sheet-nav a svg
+{
+  width: 22px;
+  height: 22px;
+}
+.sheet-nav a.active
+{
+  background: rgba(56, 189, 248, .12);
+  border-color: rgba(56, 189, 248, .3);
+  color: var(--blue);
+}
+.sheet-nav a:active
+{
+  transform: scale(.94);
 }
 /* ================= RESPONSIVE ================= */
+@media (min-width: 1281px)
+{
+  .space { display: block; }
+  .hero { grid-template-columns: 1.05fr .95fr; }
+}
 @media (max-width: 1280px)
 {
   .desktop
@@ -1364,6 +1642,17 @@ ul
   }
   .cards
   {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .certs
+  {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 1024px)
+{
+  .cards
+  {
     grid-template-columns: repeat(2, 1fr);
   }
   .certs
@@ -1376,25 +1665,30 @@ ul
   .desktop
   {
     grid-template-columns: 1fr;
-    padding: 78px 18px 150px;
+    padding: calc(62px + var(--safe-top)) 14px calc(80px + var(--safe-bottom));
+    gap: 16px;
+  }
+  .sidebar
+  {
+    display: none;
+  }
+  .widgets
+  {
+    grid-template-columns: 1fr 1fr;
   }
   .hero
   {
     grid-template-columns: 1fr;
+    padding: 22px 18px 0;
   }
   .space
   {
     display: none;
   }
-  .cards,
-  .cards.c3,
-  .cards.c2
-  {
-    grid-template-columns: 1fr;
-  }
   .stats
   {
     grid-template-columns: repeat(2, 1fr);
+    padding: 0 16px 16px;
   }
   .about-grid,
   .skill-cols,
@@ -1402,28 +1696,97 @@ ul
   {
     grid-template-columns: 1fr;
   }
+  .actions
+  {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dock
+  {
+    display: none;
+  }
+  .mobile-nav
+  {
+    display: block;
+  }
+  .cards,
+  .cards.c3,
+  .cards.c2
+  {
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+    gap: 12px;
+  }
+  .certs
+  {
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+  }
+  .win-head { padding: 18px 18px 0; }
+  .win-body { padding: 18px; }
+  .win-head h2 { font-size: 17px; }
+}
+@media (max-width: 600px)
+{
+  .cards,
+  .cards.c3,
+  .cards.c2
+  {
+    grid-template-columns: 1fr;
+  }
+  .certs
+  {
+    grid-template-columns: 1fr 1fr;
+  }
   .widgets
   {
     grid-template-columns: 1fr;
   }
+  .stats
+  {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .name-big
+  {
+    font-size: 28px;
+  }
+  .hero
+  {
+    padding: 18px 14px 0;
+  }
   .actions
   {
-    flex-wrap: wrap;
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
   .actions button
   {
-    flex: 1 1 45%;
-    border-bottom: 1px solid var(--border);
+    justify-content: flex-start;
+    padding-left: 16px;
   }
-  .dock
+  .sheet-nav
   {
-    gap: 10px;
-    padding: 10px 14px;
+    grid-template-columns: repeat(3, 1fr);
   }
-  .dock .app
+  .win-head { padding: 16px 16px 0; }
+  .win-body { padding: 16px; }
+  .card { padding: 14px; }
+  .cards { padding: 14px; gap: 10px; }
+}
+@media (max-width: 400px)
+{
+  .certs { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  .name-big { font-size: 24px; }
+  .hi { font-size: 14px; }
+}
+/* ================= REDUCED MOTION ================= */
+@media (prefers-reduced-motion: reduce)
+{
+  *, *::before, *::after
   {
-    width: 42px;
-    height: 42px;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 </style>
@@ -1704,16 +2067,16 @@ ul
               technologies using Mininet.
             </p>
           </div>
-          <div style="display:flex;flex-direction:column;gap:22px">
+          <div style="display:flex;flex-direction:column;gap:18px">
             <div class="about-card">
               <h3>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M6 10v6c0 2 3 4 6 4s6-2 6-4v-6"/></svg>
                 Education
               </h3>
-              <div class="kv"><b>Degree</b><span>Bachelor's in Computer Technology Engineering</span></div>
+              <div class="kv"><b>Degree</b><span>Bachelor's in Computer Tech Engineering</span></div>
               <div class="kv"><b>College</b><span>AlHikma University College</span></div>
-              <div class="kv"><b>Major</b><span>Network &amp; Communication Engineering</span></div>
-              <div class="kv"><b>Coursework</b><span>MATLAB · C++ · Networks · Security</span></div>
+              <div class="kv"><b>Major</b><span>Network &amp; Communication</span></div>
+              <div class="kv"><b>Coursework</b><span>MATLAB · C++ · Networks</span></div>
             </div>
             <div class="about-card">
               <h3>
@@ -1742,10 +2105,9 @@ ul
         <div class="win-body">
           <div class="kv"><b>Phone</b><a href="tel:+9647832261552">+964 783 226 1552</a></div>
           <div class="kv"><b>Email</b><a href="mailto:demha1245@gmail.com">demha1245@gmail.com</a></div>
-          <div class="kv"><b>GitHub</b><a href="https://github.com/Ahmed-lhsan" target="_blank">github.com/Ahmed-lhsan</a></div>
-          <div class="kv"><b>LinkedIn</b><a href="https://www.linkedin.com/in/ahmed-ihsan-690a82201" target="_blank">linkedin.com/in/ahmed-ihsan</a></div>
+          <div class="kv"><b>GitHub</b><a href="https://github.com/Ahmed-lhsan" target="_blank">Ahmed-lhsan</a></div>
+          <div class="kv"><b>LinkedIn</b><a href="https://www.linkedin.com/in/ahmed-ihsan-690a82201" target="_blank">ahmed-ihsan</a></div>
           <div class="kv"><b>Instagram</b><a href="https://www.instagram.com/eng_ahmed.ihsan/" target="_blank">@eng_ahmed.ihsan</a></div>
-          <div class="kv"><b>Profile</b><a href="https://steady-tartufo-aecf36.netlify.app/" target="_blank">steady-tartufo-aecf36.netlify.app</a></div>
         </div>
       </div>
     </div>
@@ -1763,82 +2125,82 @@ ul
           <p>128+ projects across AI, IoT, web and embedded systems.</p>
         </div>
         <div class="stats" id="stats">
-          <div class="stat"><b data-count="10">0</b><span>Master's Level Projects</span></div>
-          <div class="stat"><b data-count="35">0</b><span>Python Projects</span></div>
-          <div class="stat"><b data-count="50">0</b><span>Arduino Projects</span></div>
-          <div class="stat"><b data-count="33">0</b><span>PhD Projects</span></div>
+          <div class="stat"><b data-count="10">0</b><span>Master's Level</span></div>
+          <div class="stat"><b data-count="35">0</b><span>Python</span></div>
+          <div class="stat"><b data-count="50">0</b><span>Arduino</span></div>
+          <div class="stat"><b data-count="33">0</b><span>PhD Level</span></div>
         </div>
         <div class="cards" style="padding-top:0">
           <div class="card">
             <div class="tile t-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16"/></svg></div>
-            <h3>Student Information System</h3>
-            <p>Web application for educational institutions to manage and organize student data online.</p>
+            <h3>Student Info System</h3>
+            <p>Web app for educational institutions to manage student data.</p>
             <div class="tagrow"><span class="mini-tag">Web</span><span class="mini-tag">SIS</span></div>
           </div>
           <div class="card">
             <div class="tile t-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg></div>
             <h3>Photo Forgery Detection</h3>
-            <p>Image forensics tool to detect manipulated or forged photographic content.</p>
+            <p>Image forensics tool to detect manipulated content.</p>
             <div class="tagrow"><span class="mini-tag">CV</span><span class="mini-tag">Forensics</span></div>
           </div>
           <div class="card">
             <div class="tile t-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M8 12h8M12 8v8"/></svg></div>
-            <h3>Hyperledger Fabric on AWS</h3>
-            <p>Blockchain network deployment combining HLF with Amazon Web Services cloud.</p>
+            <h3>Hyperledger on AWS</h3>
+            <p>Blockchain network combining HLF with AWS cloud.</p>
             <div class="tagrow"><span class="mini-tag">Blockchain</span><span class="mini-tag">AWS</span></div>
           </div>
           <div class="card">
             <div class="tile t-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg></div>
-            <h3>Autoencoder Image Compression</h3>
-            <p>Neural networks for image compression and retrieval applications.</p>
+            <h3>Autoencoder Compression</h3>
+            <p>Neural networks for image compression.</p>
             <div class="tagrow"><span class="mini-tag">DL</span><span class="mini-tag">AE</span></div>
           </div>
           <div class="card">
             <div class="tile t-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg></div>
             <h3>Image Encoding App</h3>
-            <p>Application for encoding and decoding images with custom algorithms.</p>
+            <p>Encoding and decoding images with custom algorithms.</p>
             <div class="tagrow"><span class="mini-tag">Python</span></div>
           </div>
           <div class="card">
             <div class="tile t-green"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9.4-8 11-4.5-1.6-8-6-8-11V5z"/></svg></div>
-            <h3>AI Security Attack Detection</h3>
-            <p>Real-time identification of security threats using AI algorithms.</p>
+            <h3>AI Security Detection</h3>
+            <p>Real-time security threat identification.</p>
             <div class="tagrow"><span class="mini-tag">SIEM</span><span class="mini-tag">ML</span></div>
           </div>
           <div class="card">
             <div class="tile t-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
             <h3>Autism Detection AI</h3>
-            <p>Detecting autism with artificial intelligence models.</p>
+            <p>Detecting autism with AI models.</p>
             <div class="tagrow"><span class="mini-tag">ML</span><span class="mini-tag">Health</span></div>
           </div>
           <div class="card">
             <div class="tile t-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-8-5.5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 5.5-8 11-8 11z"/></svg></div>
-            <h3>Heart Disease Detection</h3>
-            <p>Detection of heart disease by artificial intelligence.</p>
+            <h3>Heart Disease AI</h3>
+            <p>Heart disease detection using AI.</p>
             <div class="tagrow"><span class="mini-tag">ML</span><span class="mini-tag">Health</span></div>
           </div>
           <div class="card">
             <div class="tile t-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/></svg></div>
             <h3>Diabetes Detection</h3>
-            <p>Diabetes detection using artificial intelligence techniques.</p>
+            <p>Diabetes detection using AI techniques.</p>
             <div class="tagrow"><span class="mini-tag">ML</span></div>
           </div>
           <div class="card">
             <div class="tile t-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9h-6v-6h-6v6H3z"/></svg></div>
-            <h3>Smart Home with MQTT</h3>
-            <p>Home automation system built on the MQTT protocol.</p>
+            <h3>Smart Home MQTT</h3>
+            <p>Home automation on MQTT protocol.</p>
             <div class="tagrow"><span class="mini-tag">IoT</span><span class="mini-tag">MQTT</span></div>
           </div>
           <div class="card">
             <div class="tile t-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg></div>
             <h3>Chat Program</h3>
-            <p>Real-time chat application with sockets.</p>
+            <p>Real-time chat with sockets.</p>
             <div class="tagrow"><span class="mini-tag">Network</span></div>
           </div>
           <div class="card">
             <div class="tile t-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg></div>
-            <h3>Heart Rate &amp; SpO₂ Device</h3>
-            <p>Device that measures heart rate and blood oxygen level.</p>
+            <h3>Heart Rate Device</h3>
+            <p>Measures heart rate and SpO₂.</p>
             <div class="tagrow"><span class="mini-tag">Arduino</span><span class="mini-tag">IoT</span></div>
           </div>
         </div>
@@ -1885,7 +2247,7 @@ ul
             </div>
           </div>
           <div>
-            <h3 style="font-size:14px;margin-bottom:12px">Toolbox</h3>
+            <h3 style="font-size:13px;margin-bottom:10px">Toolbox</h3>
             <div class="chips">
               <span class="chip">Git</span>
               <span class="chip">Docker</span>
@@ -1917,19 +2279,19 @@ ul
         <div class="win-body">
           <div class="course">
             <h4><i></i>Internet of Things</h4>
-            <p>Tracking devices, robotic systems, automated warehouse robots, robotic arm, Raspberry Pi, Arduino, smart home automation.</p>
+            <p>Tracking devices, robotic systems, warehouse robots, Raspberry Pi, Arduino, smart home.</p>
           </div>
           <div class="course">
             <h4><i style="background:var(--green)"></i>Security Tech</h4>
-            <p>Data engineering, deep learning (TensorFlow), system management engineering, React frontend, API development, SIEM, ELK Stack.</p>
+            <p>Data engineering, deep learning (TensorFlow), React, API development, SIEM, ELK.</p>
           </div>
           <div class="course">
             <h4><i style="background:var(--purple)"></i>Artificial Intelligence</h4>
-            <p>AutoEncoders, machine learning, deep learning, natural language processing (NLP), data analysis.</p>
+            <p>AutoEncoders, ML, deep learning, NLP, data analysis.</p>
           </div>
           <div class="course">
             <h4><i style="background:var(--pink)"></i>Computer Vision</h4>
-            <p>Image processing, object detection, object tracking, feature extraction.</p>
+            <p>Image processing, object detection, tracking, feature extraction.</p>
           </div>
         </div>
       </div>
@@ -1953,7 +2315,6 @@ ul
               <li>Applied ML for predictive analytics.</li>
               <li>Trained deep learning models for data insights.</li>
               <li>Integrated NLP for text analysis.</li>
-              <li>Conducted data analysis to inform decisions.</li>
             </ul>
           </div>
           <div class="t-item">
@@ -1961,10 +2322,9 @@ ul
             <span class="when">2020 — Present</span>
             <h3>Data Analyst</h3>
             <ul>
-              <li>Feature engineering: creation, transformation, encoding, selection, dimensionality reduction.</li>
-              <li>Exploratory data analysis: distributions, relationships, categorical analysis.</li>
+              <li>Feature engineering and dimensionality reduction.</li>
+              <li>Exploratory data analysis and distributions.</li>
               <li>Time series and trend analysis.</li>
-              <li>Target variable analysis.</li>
             </ul>
           </div>
           <div class="t-item">
@@ -1972,9 +2332,9 @@ ul
             <span class="when">2023 — 2024</span>
             <h3>Security Tech</h3>
             <ul>
-              <li>Completed courses in data engineering, deep learning with TensorFlow, and system management.</li>
-              <li>Developed advanced skills in React frontend and API development.</li>
-              <li>Gained expertise in SIEM and the ELK Stack for analysis and visualization.</li>
+              <li>Data engineering &amp; deep learning with TensorFlow.</li>
+              <li>React frontend and API development.</li>
+              <li>SIEM and ELK Stack for analysis.</li>
             </ul>
           </div>
           <div class="t-item">
@@ -1982,11 +2342,9 @@ ul
             <span class="when">2019 — 2020</span>
             <h3>Web Applications</h3>
             <ul>
-              <li>Built web applications using Flask, Node.js, and Django.</li>
-              <li>Managed databases for effective data storage.</li>
-              <li>Applied security best practices for web protection.</li>
-              <li>Enhanced networking for reliable performance.</li>
-              <li>Contributed to front-end improvements for user experience.</li>
+              <li>Built apps using Flask, Node.js, and Django.</li>
+              <li>Managed databases for data storage.</li>
+              <li>Applied security best practices.</li>
             </ul>
           </div>
           <div class="t-item">
@@ -1994,10 +2352,9 @@ ul
             <span class="when">2019 — 2020</span>
             <h3>Computer Vision</h3>
             <ul>
-              <li>Developed image processing for visual analysis.</li>
-              <li>Implemented object detection for classification.</li>
-              <li>Designed tracking systems for dynamic monitoring.</li>
-              <li>Extracted key visual features for analysis.</li>
+              <li>Image processing for visual analysis.</li>
+              <li>Object detection and classification.</li>
+              <li>Tracking systems for monitoring.</li>
             </ul>
           </div>
           <div class="t-item">
@@ -2005,11 +2362,9 @@ ul
             <span class="when">2018 — 2019</span>
             <h3>Internet of Things</h3>
             <ul>
-              <li>Developed tracking devices for real-time asset management.</li>
-              <li>Designed robotic tracking for automated navigation.</li>
-              <li>Engineered warehouse robots to enhance efficiency.</li>
-              <li>Built robotic arms for precise tasks.</li>
-              <li>Utilized Raspberry Pi and Arduino for IoT projects.</li>
+              <li>Tracking devices for real-time asset management.</li>
+              <li>Robotic arms and warehouse robots.</li>
+              <li>Raspberry Pi and Arduino projects.</li>
             </ul>
           </div>
         </div>
@@ -2049,32 +2404,32 @@ ul
           <div class="card">
             <div class="tile t-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h8M9 16h8"/></svg></div>
             <h3>AI in Marketing</h3>
-            <p>Using ML to analyze customer data, predict behavior, and optimize marketing strategies.</p>
+            <p>ML to analyze customer data and optimize strategies.</p>
           </div>
           <div class="card">
             <div class="tile t-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-8-5.5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 5.5-8 11-8 11z"/></svg></div>
-            <h3>AI in Medical Diagnosis</h3>
-            <p>ML techniques to analyze medical data and assist diagnosis, treatment and management.</p>
+            <h3>AI Medical Diagnosis</h3>
+            <p>ML to assist diagnosis and treatment.</p>
           </div>
           <div class="card">
             <div class="tile t-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M4 19a6 6 0 0 1 10-4M12 19a5 5 0 0 1 8-3"/></svg></div>
             <h3>Face Recognition</h3>
-            <p>CV technology that identifies and verifies individuals based on facial features.</p>
+            <p>CV technology for identity verification.</p>
           </div>
           <div class="card">
             <div class="tile t-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
             <h3>Arduino Maze Robot</h3>
-            <p>Autonomous maze navigation using an Arduino microcontroller board.</p>
+            <p>Autonomous maze navigation.</p>
           </div>
           <div class="card">
             <div class="tile t-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
             <h3>Intelligent Robots</h3>
-            <p>Development of intelligent robots using Arduino as the hardware platform.</p>
+            <p>Intelligent robots using Arduino.</p>
           </div>
           <div class="card">
             <div class="tile t-green"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9.4-8 11-4.5-1.6-8-6-8-11V5z"/></svg></div>
             <h3>AI Attack Detection</h3>
-            <p>Using AI algorithms to identify potential security threats in real-time.</p>
+            <p>Real-time security threat identification.</p>
           </div>
         </div>
       </div>
@@ -2092,11 +2447,11 @@ ul
           <div>
             <div class="field">
               <label>Your Name</label>
-              <input type="text" placeholder="e.g. Recruiters Ltd." id="cName">
+              <input type="text" placeholder="e.g. Recruiters Ltd." id="cName" autocomplete="name">
             </div>
             <div class="field">
               <label>Email</label>
-              <input type="email" placeholder="you@company.com" id="cMail">
+              <input type="email" placeholder="you@company.com" id="cMail" autocomplete="email" inputmode="email">
             </div>
             <div class="field">
               <label>Message</label>
@@ -2143,7 +2498,7 @@ ul
       </div>
       <button class="readmore" data-go="about">
         Read More
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
       </button>
     </div>
 
@@ -2194,15 +2549,15 @@ ul
       </div>
       <div class="prompt">
         <span class="p">~</span>
-        <input id="termInput" placeholder="help" autocomplete="off" spellcheck="false">
+        <input id="termInput" placeholder="help" autocomplete="off" spellcheck="false" autocapitalize="none">
       </div>
     </div>
   </aside>
 </main>
 
-<!-- ================= DOCK ================= -->
+<!-- ================= DOCK (Desktop) ================= -->
 <div class="dock" id="dock">
-  <div class="app running" data-go="home" title="Finder">
+  <div class="app running" data-go="home" title="Home">
     <svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="13" fill="#0b1220"/><path d="M4 17a13 13 0 0 1 13-13h15v56H17A13 13 0 0 1 4 47z" fill="#2ea8f5"/><path d="M60 17a13 13 0 0 0-13-13H32v56h15a13 13 0 0 0 13-13z" fill="#d9ecff"/><path d="M22 24v8M42 24v8" stroke="#08243c" stroke-width="3.5" stroke-linecap="round"/><path d="M20 42c4 5 20 5 24 0" stroke="#08243c" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
   </div>
   <div class="app running" data-focus="term" title="Terminal">
@@ -2225,6 +2580,84 @@ ul
   </div>
 </div>
 
+<!-- ================= MOBILE BOTTOM NAV ================= -->
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-inner">
+    <a data-sec="home" class="active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>
+      Home
+    </a>
+    <a data-sec="about">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18a6 6 0 0 1 11 0"/></svg>
+      About
+    </a>
+    <a data-sec="projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Projects
+    </a>
+    <a data-sec="skills">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+      Skills
+    </a>
+    <a data-sec="experience">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      Work
+    </a>
+    <a data-sec="certificates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 21l5-2 5 2-1.5-6.5"/></svg>
+      Certs
+    </a>
+    <a data-sec="blog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h8M9 16h8"/></svg>
+      Blog
+    </a>
+    <a data-sec="contact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      Contact
+    </a>
+  </div>
+</nav>
+
+<!-- ================= BOTTOM SHEET (Mobile quick nav) ================= -->
+<div class="sheet-overlay" id="sheetOverlay"></div>
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-nav" id="sheetNav">
+    <a data-sec="home" class="active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>
+      Home
+    </a>
+    <a data-sec="about">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18a6 6 0 0 1 11 0"/></svg>
+      About
+    </a>
+    <a data-sec="projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Projects
+    </a>
+    <a data-sec="skills">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+      Skills
+    </a>
+    <a data-sec="experience">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      Experience
+    </a>
+    <a data-sec="certificates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 21l5-2 5 2-1.5-6.5"/></svg>
+      Certs
+    </a>
+    <a data-sec="blog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h8M9 16h8"/></svg>
+      Blog
+    </a>
+    <a data-sec="contact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      Contact
+    </a>
+  </div>
+</div>
+
 <!-- ================= CONTEXT MENU ================= -->
 <div id="ctxMenu">
   <button data-act="refresh">⟳ &nbsp;Refresh Desktop</button>
@@ -2241,7 +2674,7 @@ ul
 
 <script>
 /* ============================================================
-   AI OS — runtime
+   AI OS — runtime (Mobile-Optimized)
    ============================================================ */
 (function ()
 {
@@ -2254,6 +2687,10 @@ ul
   var $$ = function (s)
   {
     return Array.prototype.slice.call(document.querySelectorAll(s));
+  };
+  var isMobile = function()
+  {
+    return window.innerWidth <= 900 || 'ontouchstart' in window;
   };
   /* ---------- boot sequence ---------- */
   var bootLines = [
@@ -2271,7 +2708,7 @@ ul
     {
       bootLog.textContent += bootLines[bi] + '\n';
       bi += 1;
-      setTimeout(pumpBoot, 320);
+      setTimeout(pumpBoot, 280);
     }
     else
     {
@@ -2279,7 +2716,7 @@ ul
       {
         $('#boot').classList.add('done');
         toast('Welcome to AI OS 👋');
-      }, 500);
+      }, 400);
     }
   }
   pumpBoot();
@@ -2325,8 +2762,18 @@ ul
     if (target)
     {
       target.classList.add('on');
+      // Scroll to top on mobile
+      if (isMobile()) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
+    // Update sidebar nav
     $$('#nav a').forEach(function (a)
+    {
+      a.classList.toggle('active', a.dataset.sec === name);
+    });
+    // Update mobile nav
+    $$('#mobileNav a, #sheetNav a').forEach(function (a)
     {
       a.classList.toggle('active', a.dataset.sec === name);
     });
@@ -2338,8 +2785,26 @@ ul
     {
       runBars(target);
     }
+    // Close bottom sheet if open
+    closeSheet();
   }
   $('#nav').addEventListener('click', function (e)
+  {
+    var a = e.target.closest('a[data-sec]');
+    if (a)
+    {
+      setSection(a.dataset.sec);
+    }
+  });
+  $('#mobileNav').addEventListener('click', function (e)
+  {
+    var a = e.target.closest('a[data-sec]');
+    if (a)
+    {
+      setSection(a.dataset.sec);
+    }
+  });
+  $('#sheetNav').addEventListener('click', function (e)
   {
     var a = e.target.closest('a[data-sec]');
     if (a)
@@ -2374,7 +2839,7 @@ ul
         {
           t0 = ts;
         }
-        var p = Math.min((ts - t0) / 1200, 1);
+        var p = Math.min((ts - t0) / 1000, 1);
         el.textContent = Math.round(end * p);
         if (p < 1)
         {
@@ -2388,12 +2853,12 @@ ul
   function runBars(scope)
   {
     var root = scope || document;
-    $$('.fill').forEach(function (f)
+    $$('.fill', root).forEach(function (f)
     {
       setTimeout(function ()
       {
         f.style.width = f.dataset.w + '%';
-      }, 150);
+      }, 100);
     });
   }
   /* ---------- hero typing ---------- */
@@ -2438,34 +2903,35 @@ ul
       .replace('web experiences', '<span class="b">web experiences</span>');
   }
   typeLoop();
-  /* ---------- draggable windows ---------- */
-  $$('.window').forEach(function (win)
+  /* ---------- draggable windows (desktop only) ---------- */
+  if (!isMobile())
   {
-    var bar = win.querySelector('.titlebar');
-    var dx = 0, dy = 0, sx = 0, sy = 0, dragging = false;
-    bar.addEventListener('pointerdown', function (e)
+    $$('.window').forEach(function (win)
     {
-      dragging = true;
-      sx = e.clientX - dx;
-      sy = e.clientY - dy;
-      win.style.zIndex = 5;
-      bar.setPointerCapture(e.pointerId);
-    });
-    bar.addEventListener('pointermove', function (e)
-    {
-      if (!dragging)
+      var bar = win.querySelector('.titlebar');
+      var dx = 0, dy = 0, sx = 0, sy = 0, dragging = false;
+      bar.addEventListener('pointerdown', function (e)
       {
-        return;
-      }
-      dx = e.clientX - sx;
-      dy = e.clientY - sy;
-      win.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        if (e.target.closest('.expand, .dots')) return;
+        dragging = true;
+        sx = e.clientX - dx;
+        sy = e.clientY - dy;
+        win.style.zIndex = 5;
+        bar.setPointerCapture(e.pointerId);
+      });
+      bar.addEventListener('pointermove', function (e)
+      {
+        if (!dragging) return;
+        dx = e.clientX - sx;
+        dy = e.clientY - sy;
+        win.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      });
+      bar.addEventListener('pointerup', function ()
+      {
+        dragging = false;
+      });
     });
-    bar.addEventListener('pointerup', function ()
-    {
-      dragging = false;
-    });
-  });
+  }
   /* ---------- terminal ---------- */
   var termBody = $('#termBody');
   var termInput = $('#termInput');
@@ -2493,7 +2959,7 @@ ul
     },
     projects: function ()
     {
-      return '128+ projects: SIS, forgery detection, HLF blockchain, autoencoders, smart home MQTT…';
+      return '128+ projects: SIS, forgery detection, HLF blockchain, autoencoders...';
     },
     date: function ()
     {
@@ -2502,23 +2968,23 @@ ul
     sudo: function ()
     {
       return 'nice try — permission granted anyway 😄';
+    },
+    theme: function()
+    {
+      ai = (ai + 1) % accents.length;
+      document.documentElement.style.setProperty('--accent', accents[ai]);
+      return 'Accent color updated 🎨';
     }
   };
   termInput.addEventListener('keydown', function (e)
   {
-    if (e.key !== 'Enter')
-    {
-      return;
-    }
+    if (e.key !== 'Enter') return;
     var raw = termInput.value.trim();
-    if (!raw)
-    {
-      return;
-    }
+    if (!raw) return;
     termInput.value = '';
     if (raw === 'clear')
     {
-      termBody.innerHTML = '';
+      termBody.innerHTML = '<div class="out">cleared.</div>';
       return;
     }
     var echo = document.createElement('div');
@@ -2540,37 +3006,65 @@ ul
       toast('Terminal focused — type "help"');
     }
   });
-  /* ---------- dock magnify ---------- */
+  /* ---------- dock magnify (desktop only) ---------- */
   var dock = $('#dock');
-  dock.addEventListener('mousemove', function (e)
+  if (!isMobile())
   {
-    $$('#dock .app').forEach(function (app)
+    dock.addEventListener('mousemove', function (e)
     {
-      var r = app.getBoundingClientRect();
-      var cx = r.left + r.width / 2;
-      var d = Math.abs(e.clientX - cx);
-      var s = Math.max(1, 1.25 - d / 300);
-      app.style.transform = 'translateY(' + (-(s - 1) * 26) + 'px) scale(' + s + ')';
+      $$('#dock .app').forEach(function (app)
+      {
+        var r = app.getBoundingClientRect();
+        var cx = r.left + r.width / 2;
+        var d = Math.abs(e.clientX - cx);
+        var s = Math.max(1, 1.2 - d / 280);
+        app.style.transform = 'translateY(' + (-(s - 1) * 22) + 'px) scale(' + s + ')';
+      });
     });
-  });
-  dock.addEventListener('mouseleave', function ()
-  {
-    $$('#dock .app').forEach(function (app)
+    dock.addEventListener('mouseleave', function ()
     {
-      app.style.transform = '';
+      $$('#dock .app').forEach(function (app)
+      {
+        app.style.transform = '';
+      });
     });
-  });
-  /* ---------- context menu ---------- */
+  }
+  /* ---------- context menu (desktop right-click, mobile long-press) ---------- */
   var ctx = $('#ctxMenu');
-  document.addEventListener('contextmenu', function (e)
+  var longPressTimer = null;
+  
+  // Desktop context menu
+  if (!isMobile())
   {
-    e.preventDefault();
-    ctx.style.display = 'block';
-    var x = Math.min(e.clientX, innerWidth - 230);
-    var y = Math.min(e.clientY, innerHeight - 220);
-    ctx.style.left = x + 'px';
-    ctx.style.top = y + 'px';
-  });
+    document.addEventListener('contextmenu', function (e)
+    {
+      e.preventDefault();
+      ctx.style.display = 'block';
+      var x = Math.min(e.clientX, innerWidth - 220);
+      var y = Math.min(e.clientY, innerHeight - 240);
+      ctx.style.left = x + 'px';
+      ctx.style.top = y + 'px';
+    });
+  }
+  else
+  {
+    // Mobile: long press on main area
+    document.addEventListener('touchstart', function(e) {
+      if (e.target.closest('input, textarea, a, button, .card, .nav a, .mobile-nav a, .dock, .widget, .chip')) return;
+      longPressTimer = setTimeout(function() {
+        var touch = e.touches[0];
+        ctx.style.display = 'block';
+        var x = Math.min(touch.clientX, innerWidth - 220);
+        var y = Math.min(touch.clientY, innerHeight - 240);
+        ctx.style.left = x + 'px';
+        ctx.style.top = y + 'px';
+        if (navigator.vibrate) navigator.vibrate(30);
+      }, 600);
+    }, { passive: true });
+    document.addEventListener('touchend', function() { clearTimeout(longPressTimer); });
+    document.addEventListener('touchmove', function() { clearTimeout(longPressTimer); });
+  }
+  
   document.addEventListener('click', function ()
   {
     ctx.style.display = 'none';
@@ -2580,16 +3074,14 @@ ul
   ctx.addEventListener('click', function (e)
   {
     var b = e.target.closest('button[data-act]');
-    if (!b)
-    {
-      return;
-    }
+    if (!b) return;
     var act = b.dataset.act;
     if (act === 'refresh')
     {
       $('#boot').classList.remove('done');
       bootLog.textContent = '';
       bi = 0;
+      counted = false;
       pumpBoot();
     }
     if (act === 'theme')
@@ -2610,6 +3102,7 @@ ul
     {
       toast('AI OS 3.8 — portfolio shell for Ahmed Ihsan');
     }
+    ctx.style.display = 'none';
   });
   /* ---------- sidebar extras ---------- */
   $('#btnTheme').addEventListener('click', function ()
@@ -2623,6 +3116,7 @@ ul
     $('#boot').classList.remove('done');
     bootLog.textContent = '';
     bi = 0;
+    counted = false;
     pumpBoot();
   });
   /* ---------- contact form ---------- */
@@ -2630,18 +3124,68 @@ ul
   {
     var n = $('#cName').value.trim();
     var m = $('#cMsg').value.trim();
+    var mail = $('#cMail').value.trim();
     if (!n || !m)
     {
       toast('Please fill name and message ✍️');
       return;
     }
-    window.location.href = 'mailto:demha1245@gmail.com?subject=' +
-      encodeURIComponent('Hello from ' + n) +
-      '&body=' + encodeURIComponent(m);
+    var subject = encodeURIComponent('Hello from ' + n);
+    var body = encodeURIComponent((mail ? 'From: ' + mail + '\n\n' : '') + m);
+    window.location.href = 'mailto:demha1245@gmail.com?subject=' + subject + '&body=' + body;
     toast('Opening mail client… ✉️');
   });
+  /* ---------- bottom sheet for mobile ---------- */
+  var sheet = $('#bottomSheet');
+  var sheetOverlay = $('#sheetOverlay');
+  
+  function openSheet() {
+    sheet.classList.add('open');
+    sheetOverlay.classList.add('open');
+  }
+  function closeSheet() {
+    sheet.classList.remove('open');
+    sheetOverlay.classList.remove('open');
+  }
+  
+  // Open sheet on brand tap on mobile
+  $('.menubar .brand').addEventListener('click', function() {
+    if (isMobile()) openSheet();
+  });
+  
+  sheetOverlay.addEventListener('click', closeSheet);
+  
+  // Swipe down to close sheet
+  var sheetStartY = 0;
+  sheet.addEventListener('touchstart', function(e) {
+    sheetStartY = e.touches[0].clientY;
+  }, { passive: true });
+  sheet.addEventListener('touchmove', function(e) {
+    var dy = e.touches[0].clientY - sheetStartY;
+    if (dy > 0) {
+      sheet.style.transform = 'translateY(' + dy + 'px)';
+    }
+  }, { passive: true });
+  sheet.addEventListener('touchend', function(e) {
+    var dy = e.changedTouches[0].clientY - sheetStartY;
+    sheet.style.transform = '';
+    if (dy > 80) closeSheet();
+  });
+  
   /* ---------- init ---------- */
   runBars();
+  
+  /* ---------- resize handler ---------- */
+  var resizeTimer;
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      // Reset window positions on orientation change
+      $$('.window').forEach(function(w) {
+        w.style.transform = '';
+      });
+    }, 200);
+  });
 })();
 </script>
 </body>

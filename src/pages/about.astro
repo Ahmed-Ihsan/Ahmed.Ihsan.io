@@ -1,0 +1,50 @@
+---
+import Base from "../layouts/Base.astro";
+import { profile, experience, skillGroups, education } from "../data";
+---
+<Base title="About — Ahmed Ihsan" description="About Ahmed Ihsan: AI, cybersecurity, software engineering and technical leadership.">
+  <section class="container page-hero">
+    <p class="eyebrow">ABOUT / PROFILE</p>
+    <h1>Research-minded.<br/><span>Engineering-led.</span></h1>
+    <p class="lead">I work across AI, cybersecurity and software engineering, with a particular interest in building detection systems that can be evaluated under realistic constraints.</p>
+  </section>
+  <section class="container section about-grid">
+    <article>
+      <p class="eyebrow">PROFESSIONAL FOCUS</p>
+      <h2>Connecting models to operational systems.</h2>
+      <p>My work combines machine learning experimentation with practical software development. I am especially interested in network intrusion detection, anomaly detection, model evaluation and the engineering practices needed to make systems reliable.</p>
+      <p>I also build full-stack applications and offline AI workflows, and contribute to technical team planning and delivery.</p>
+    </article>
+    <aside class="card">
+      <p class="eyebrow">FOCUS AREAS</p>
+      <ul><li>AI & machine learning</li><li>Network security and NIDS</li><li>Detection engineering</li><li>Backend and full-stack systems</li><li>Technical leadership</li></ul>
+    </aside>
+  </section>
+  <section class="container section">
+    <div class="head"><div><p class="eyebrow">CAREER</p><h2>Experience</h2></div></div>
+    <ol class="timeline">
+      {experience.map((item) => <li><div class="when">{item.period}</div><div class="role"><h3>{item.role}</h3><ul>{item.points.map((point) => <li>{point}</li>)}</ul></div></li>)}
+    </ol>
+  </section>
+  <section class="container section">
+    <div class="head"><div><p class="eyebrow">CAPABILITIES</p><h2>Skills & tools</h2></div></div>
+    <dl class="skills">{skillGroups.map((group) => <div><dt>{group.title}</dt><dd>{group.items}</dd></div>)}</dl>
+  </section>
+  <section class="container section">
+    <div class="head"><div><p class="eyebrow">EDUCATION</p><h2>Background</h2></div></div>
+    <div class="edu">{education.map((item) => <article><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div>
+  </section>
+  <section class="container section">
+    <div class="dark"><p class="eyebrow">WORKING PRINCIPLE</p><h2>Quality of evidence over quantity of claims.</h2><p>I prefer clear problem definitions, disciplined experiments, explicit limitations and systems that can be tested and maintained.</p><a class="button alt" href={profile.github}>Explore GitHub ↗</a></div>
+  </section>
+</Base>
+<style>
+.page-hero{padding-block:clamp(72px,11vw,130px) 48px}.page-hero h1{margin:22px 0}.page-hero h1 span{color:var(--accent-ink)}
+.about-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:50px}.about-grid h2{margin:18px 0}.about-grid article p:not(.eyebrow){color:var(--muted)}
+.about-grid ul{padding-left:20px;color:var(--muted)}.about-grid li{padding-block:6px}
+.timeline{border-top:1px solid var(--line)}.timeline li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 36px;padding:26px 0;border-bottom:1px solid var(--line)}
+.when{font-weight:800;color:var(--accent-ink);font-size:.85rem}.role h3{margin:0 0 10px}.role ul{padding-left:20px;color:var(--muted)}.role li{display:list-item;border:0;padding:3px 0}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}.skills dt{font-weight:800}.skills dd{margin-top:7px;color:var(--muted);font-size:.9rem}
+.edu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}.edu h3{font-size:1rem}.edu p{color:var(--muted);margin-top:6px}
+@media(max-width:760px){.about-grid{grid-template-columns:1fr}.timeline li{grid-template-columns:1fr;gap:8px}.skills,.edu{grid-template-columns:1fr}}
+</style>

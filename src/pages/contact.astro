@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import { profile } from "../data";
+---
+<Base title="Contact — Ahmed Ihsan" description="Contact Ahmed Ihsan about AI security, detection engineering, research and software engineering opportunities.">
+  <section class="container contact">
+    <p class="eyebrow">CONTACT / COLLABORATION</p>
+    <h1>Let's build something<br /><span>worth measuring.</span></h1>
+    <p class="lead">I am open to conversations about AI security, detection engineering, applied research and software engineering opportunities.</p>
+    <a class="email" href={"mailto:" + profile.email}>{profile.email}</a>
+    <div class="links"><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a><a href={profile.kaggle}>Kaggle ↗</a></div>
+    <p class="muted location">Based in {profile.location} · Open to remote opportunities</p>
+  </section>
+</Base>
+<style>
+.contact{padding-block:clamp(90px,14vw,170px) 150px}.contact h1{margin:24px 0}.contact h1 span{color:var(--accent-ink)}.email{display:inline-block;margin-top:32px;font-size:clamp(1.5rem,4vw,3.2rem);font-weight:800;letter-spacing:-.05em;overflow-wrap:anywhere;text-decoration-color:var(--accent-ink)}.links{display:flex;flex-wrap:wrap;gap:24px;margin-top:30px}.links a{font-weight:800;text-decoration:none}.location{margin-top:52px;font-size:.85rem}
+</style>

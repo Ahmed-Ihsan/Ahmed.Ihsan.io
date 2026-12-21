@@ -13,7 +13,7 @@ import { projects } from "../../data";
     <div class="project-toolbar"><div><p class="eyebrow">SELECTED BUILDS</p><h2>Work in context</h2></div><p>Project status describes the current work state, not a claim of production readiness.</p></div>
     <div class="project-grid">
       {projects.map((project, index) => <article class="project-entry" data-animate>
-        <div class="entry-top"><span class="number">PROJECT / {String(index + 1).padStart(2, "0")}</span><span class="status {project.status.toLowerCase().includes('research') ? 'experimental' : 'neutral'}">{project.status}</span></div>
+        <div class="entry-top"><span class="number">PROJECT / {String(index + 1).padStart(2, "0")}</span><span class:list={["status", { experimental: project.status.toLowerCase().includes("research"), neutral: !project.status.toLowerCase().includes("research") }]}>{project.status}</span></div>
         <p class="eyebrow entry-category">{project.category}</p>
         <h3>{project.name}</h3>
         <p class="entry-summary">{project.summary}</p>

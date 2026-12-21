@@ -1,14 +1,130 @@
 ---
-import Base from "../layouts/Base.astro";import {projects,research,profile} from "../data";
-const base=import.meta.env.BASE_URL;
+import Base from "../layouts/Base.astro";
+import { projects, research, profile } from "../data";
+const base = import.meta.env.BASE_URL;
+const featured = projects.filter((project) => ["mini-NIDS", "Project Management MVP", "HybridIDS"].includes(project.name));
 ---
 <Base title="Ahmed Ihsan — AI, Security & Engineering" description="AI and cybersecurity engineering portfolio: network intrusion detection, machine learning research and practical software systems.">
-<section class="container hero"><div><p class="eyebrow">AI & CYBERSECURITY ENGINEERING · IRAQ</p><h1>Research deeply.<br/><span>Build deliberately.</span></h1><p class="lead">I investigate machine learning and security problems, then turn useful findings into practical, measurable systems.</p><div class="actions"><a class="button" href={base+"projects/"}>Explore projects ↗</a><a class="button alt" href={base+"research/"}>Explore research</a></div><div class="social"><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a><a href={"mailto:"+profile.email}>Email ↗</a></div></div><aside class="focus dark"><div class="focus-top"><span class="eyebrow">CURRENT FOCUS / 01</span><i></i></div><p class="focus-label">Research direction</p><h2>Reliable network intrusion detection</h2><p>Understanding trade-offs between detection coverage, false alarms, traffic representation and operational constraints.</p><div class="focus-tags"><span>NETWORK SECURITY</span><span>ML EVALUATION</span><span>RELIABILITY</span></div></aside></section>
-<section class="section work"><div class="container"><div class="head"><div><p class="eyebrow">SELECTED WORK</p><h2>From experiments to systems.</h2><p>A focused selection across security research, AI engineering and software delivery.</p></div><a class="button alt" href={base+"projects/"}>All projects ↗</a></div><div class="grid3">{projects.filter(p=>["mini-NIDS","Project Management MVP","HybridIDS"].includes(p.name)).map(p=><article class="card"><span class="eyebrow">{p.category}</span><h3>{p.name}</h3><p><strong>{p.summary}</strong></p><p class="muted">{p.details}</p><div class="tags">{p.stack.map(t=><span class="tag">{t}</span>)}</div><a class="project-link" href={p.href}>View project ↗</a></article>)}</div></div></section>
-<section class="section"><div class="container"><div class="head"><div><p class="eyebrow">RESEARCH NOTES</p><h2>Questions worth measuring.</h2><p>Research is presented through its question, method, evidence and limitations — including results that do not support the original hypothesis.</p></div><a class="button alt" href={base+"research/"}>Research index ↗</a></div><div class="grid2">{research.slice(0,2).map(r=><article class="card"><span class="eyebrow">{r.area}</span><h3>{r.title}</h3><p class="muted">{r.summary}</p><hr/><strong>{r.question}</strong></article>)}</div></div></section>
-<section class="container section"><div class="dark approach"><div><p class="eyebrow">HOW I WORK</p><h2>Understand the problem.<br/>Test the assumption.<br/><span>Ship what survives.</span></h2></div><div><p>Good engineering means defining a measurable problem, comparing against credible baselines, documenting failure modes and respecting the limits of the evidence.</p><a href={base+"engineering/"}>Explore my engineering approach ↗</a></div></div></section>
-<section class="container closing"><p class="eyebrow">LET'S CONNECT</p><h2>Building something that needs both research and engineering?</h2><a class="button" href={base+"contact/"}>Get in touch ↗</a></section>
+  <section class="container hero">
+    <div class="hero-copy" data-animate>
+      <p class="eyebrow">AI & CYBERSECURITY ENGINEERING <span class="eyebrow-dot"></span> IRAQ</p>
+      <h1>Research deeply.<br /><span>Build deliberately.</span></h1>
+      <p class="lead">I investigate machine learning and security problems, then turn useful findings into practical, measurable systems.</p>
+      <div class="hero-actions">
+        <a class="button" href={base + "projects/"}>Explore selected work <span class="button-arrow">↗</span></a>
+        <a class="button secondary" href={base + "research/"}>Explore research</a>
+      </div>
+      <div class="social-row">
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href={"mailto:" + profile.email}>Email ↗</a>
+      </div>
+    </div>
+    <aside class="hero-art" data-animate aria-label="Visual representation of network security research">
+      <div class="art-top"><span>FIELD NOTES / 001</span><span class="live-dot"></span></div>
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <svg class="network-art" viewBox="0 0 520 420" role="img" aria-label="Connected network nodes">
+        <g class="network-lines">
+          <path d="M92 213 L190 106 L315 142 L422 76 M92 213 L206 300 L315 142 L408 306 M190 106 L206 300 M315 142 L408 306 M206 300 L422 76"/>
+          <path d="M92 213 L315 142 M190 106 L408 306" class="line-muted"/>
+        </g>
+        <g class="network-nodes">
+          <circle cx="92" cy="213" r="10"/><circle cx="190" cy="106" r="7"/><circle cx="315" cy="142" r="15" class="node-core"/><circle cx="422" cy="76" r="8"/><circle cx="206" cy="300" r="9"/><circle cx="408" cy="306" r="11"/>
+        </g>
+        <circle cx="315" cy="142" r="28" class="node-halo"/>
+      </svg>
+      <div class="art-caption"><span class="caption-index">01 — 03</span><div><strong>Reliable detection</strong><small>Models · Signals · Evidence</small></div></div>
+      <div class="art-coordinate">NETWORK / SYSTEMS / RESEARCH</div>
+    </aside>
+    <div class="hero-footnote"><span>INDEPENDENT RESEARCH & ENGINEERING</span><span>SCROLL TO EXPLORE ↓</span></div>
+  </section>
+
+  <section class="intro-strip">
+    <div class="container intro-inner">
+      <span class="eyebrow">THE THROUGH-LINE</span>
+      <p>Better systems come from <strong>clear questions</strong>, disciplined experiments and engineering that respects real-world constraints.</p>
+    </div>
+  </section>
+
+  <section class="section work-section">
+    <div class="container">
+      <div class="section-head" data-animate>
+        <div><p class="eyebrow">SELECTED WORK / 01</p><h2>From experiments<br />to working systems.</h2><p>A focused selection across network security, applied research and software delivery.</p></div>
+        <a class="button secondary" href={base + "projects/"}>All projects <span class="button-arrow">↗</span></a>
+      </div>
+      <div class="featured-grid">
+        {featured.map((project, index) => <article class:list={["project-card", { "project-featured": index === 0 }]} data-animate>
+          <div class="project-card-top"><span class="number">0{index + 1} / FEATURED</span><span class="eyebrow">{project.category}</span></div>
+          <h3>{project.name}</h3>
+          <p class="project-summary">{project.summary}</p>
+          <p class="project-detail">{project.details}</p>
+          <div class="tag-list">{project.stack.map((item) => <span class="tag">{item}</span>)}</div>
+          <a class="text-link" href={project.href} target="_blank" rel="noopener noreferrer">Explore project <span>↗</span></a>
+        </article>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section research-section">
+    <div class="container">
+      <div class="section-head" data-animate>
+        <div><p class="eyebrow">RESEARCH NOTES / 02</p><h2>Questions worth<br />measuring.</h2><p>Research is presented through its question, method, evidence and limitations — including results that challenge the original hypothesis.</p></div>
+        <a class="button secondary" href={base + "research/"}>Research index <span class="button-arrow">↗</span></a>
+      </div>
+      <div class="research-preview">
+        {research.slice(0, 2).map((item, index) => <article class="research-row" data-animate>
+          <span class="number">0{index + 1}</span>
+          <div><span class="eyebrow">{item.area}</span><h3>{item.title}</h3><p>{item.summary}</p></div>
+          <span class="row-arrow" aria-hidden="true">↗</span>
+        </article>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="approach-panel dark-panel" data-animate>
+      <div><p class="eyebrow">HOW I WORK / 03</p><h2>Understand the problem.<br />Test the assumption.<br /><span>Ship what survives.</span></h2></div>
+      <div class="approach-copy"><p>Good engineering means defining a measurable problem, comparing against credible baselines, documenting failure modes and respecting the limits of the evidence.</p><a href={base + "engineering/"}>Explore my engineering approach <span>↗</span></a></div>
+      <span class="approach-mark" aria-hidden="true">AI.</span>
+    </div>
+  </section>
+
+  <section class="container closing" data-animate>
+    <p class="eyebrow">OPEN TO THOUGHTFUL COLLABORATION</p>
+    <h2>Building something that needs both research and engineering?</h2>
+    <a class="button" href={base + "contact/"}>Start a conversation <span class="button-arrow">↗</span></a>
+  </section>
 </Base>
 <style>
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(36px,7vw,100px);align-items:center;padding-block:clamp(72px,11vw,142px) clamp(70px,9vw,110px)}.hero h1{margin:24px 0}.hero h1 span,.closing h2 span{color:var(--accent-ink)}.lead{max-width:54ch}.actions{display:flex;flex-wrap:wrap;gap:12px}.social{display:flex;gap:22px;margin-top:26px}.social a{font-size:.82rem;font-weight:800;color:var(--muted);text-decoration:none}.focus{padding:clamp(26px,4vw,42px);box-shadow:0 16px 50px #1d223012}.focus-top,.focus-tags{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.focus-top i{width:9px;height:9px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px #a7e0c01f}.focus-label{margin-top:65px;color:#aeb8c9;font-size:.82rem}.focus h2{font-size:clamp(1.8rem,3vw,2.6rem)}.focus-tags{border-top:1px solid #3b4658;padding-top:18px;margin-top:32px;color:var(--accent);font: .62rem 'DM Mono',monospace}.work{background:var(--soft)}.card h3{margin:22px 0 12px}.card p{font-size:.9rem}.card p strong{font-size:.95rem}.card hr{border:0;border-top:1px solid var(--line);margin:20px 0}.project-link{display:inline-block;margin-top:18px;color:var(--accent-ink);font-weight:800;text-decoration:none}.approach{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end}.approach h2{font-size:clamp(2rem,4vw,3.7rem)}.approach h2 span{color:var(--accent)}.approach a{color:var(--accent);font-weight:800;text-decoration:none}.closing{padding-block:20px 100px}.closing h2{max-width:720px;margin:16px 0 26px}@media(max-width:850px){.hero,.approach{grid-template-columns:1fr}.focus{max-width:650px}}@media(max-width:600px){.actions .button{width:100%}.social{gap:16px}}
+.hero{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(36px,6vw,88px);align-items:center;padding-block:clamp(78px,10vw,132px) 82px}
+.hero-copy{position:relative;z-index:2}.eyebrow-dot{display:inline-block;width:6px;height:6px;margin:0 8px 2px;border-radius:50%;background:var(--accent-ink)}
+.hero h1{margin:25px 0 24px}.hero h1 span{color:var(--accent-ink)}.hero .lead{max-width:55ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.social-row{display:flex;gap:24px;margin-top:32px}.social-row a{font-size:.78rem;font-weight:800;color:var(--muted);text-decoration:none}.social-row a:hover{color:var(--accent-ink)}
+.hero-art{position:relative;min-height:510px;overflow:hidden;border-radius:28px;background:var(--dark);color:#f5f5f0;isolation:isolate;box-shadow:0 28px 80px #18252b20}
+.hero-art:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 54% 46%,#344b45 0,transparent 48%),linear-gradient(145deg,#172832,#101b23 75%);z-index:-2}
+.hero-art:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(transparent,#000 20%,#000 85%,transparent);z-index:-1}
+.art-top{position:absolute;top:25px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;color:#b8c5bd;font: .65rem "DM Mono",monospace;letter-spacing:.12em}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px #c6f36b1c}
+.network-art{position:absolute;inset:12% 3% 12%;width:94%;height:76%;overflow:visible}
+.network-lines path{fill:none;stroke:#a8c0ad;stroke-width:1.4;stroke-dasharray:4 7;opacity:.65}
+.network-lines .line-muted{stroke:#c6f36b;opacity:.35}
+.network-nodes circle{fill:#e3eadc;stroke:#c6f36b;stroke-width:1.5}
+.network-nodes .node-core{fill:var(--accent);stroke:#f5f5f0;stroke-width:2}
+.node-halo{fill:none;stroke:#c6f36b;stroke-width:1;stroke-dasharray:3 6;opacity:.7;transform-origin:315px 142px;animation:halo-turn 22s linear infinite}
+.orbit{position:absolute;border:1px solid #c6f36b1b;border-radius:50%;pointer-events:none}
+.orbit-one{width:390px;height:390px;left:50%;top:48%;transform:translate(-50%,-50%)}
+.orbit-two{width:480px;height:480px;left:50%;top:48%;transform:translate(-50%,-50%)}
+.art-caption{position:absolute;left:28px;right:28px;bottom:58px;display:flex;align-items:center;gap:18px;padding:15px 17px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0b;backdrop-filter:blur(10px)}
+.caption-index{color:var(--accent);font: .7rem "DM Mono",monospace}.art-caption strong,.art-caption small{display:block}.art-caption strong{font:600 1rem "Space Grotesk",sans-serif}.art-caption small{margin-top:3px;color:#aebdb6;font-size:.7rem}
+.art-coordinate{position:absolute;bottom:22px;right:28px;color:#82948a;font: .57rem "DM Mono",monospace;letter-spacing:.12em}
+.hero-footnote{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-between;color:#8a9690;font: .59rem "DM Mono",monospace;letter-spacing:.1em}
+.intro-strip{background:#e9ede5;border-block:1px solid #dfe5dc}.intro-inner{display:grid;grid-template-columns:190px 1fr;gap:36px;align-items:center;padding-block:30px}.intro-inner p{max-width:850px;margin:0;font:500 clamp(1.05rem,2vw,1.5rem)/1.5 "Space Grotesk",sans-serif;letter-spacing:-.025em}.intro-inner strong{color:var(--accent-ink)}
+.work-section{background:#eff1eb}.section-head h2{margin:14px 0 12px}.featured-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.project-card{position:relative;display:flex;flex-direction:column;min-height:390px;padding:clamp(25px,3vw,38px);border:1px solid #dce2d8;border-radius:22px;background:#fff}.project-featured{grid-row:span 2;min-height:100%;background:var(--dark);color:#f5f5f0;border-color:var(--dark)}.project-card-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.project-card .eyebrow{font-size:.62rem}.project-featured .eyebrow{color:var(--accent)}.project-card h3{margin:38px 0 12px;font-size:clamp(1.7rem,3vw,2.6rem)}.project-summary{font-weight:700;max-width:52ch}.project-detail{color:var(--muted);font-size:.88rem}.project-featured .project-detail{color:#b7c4bf}.project-card .tag-list{margin-top:auto;padding-top:20px}.project-featured .tag{border-color:#ffffff30;color:#c5d0ca}.project-card .text-link{display:inline-flex;align-items:center;gap:12px;margin-top:24px;color:var(--accent-ink);font-size:.82rem;font-weight:800;text-decoration:none}.project-featured .text-link{color:var(--accent)}
+.research-section{background:var(--canvas)}.research-preview{border-top:1px solid var(--line)}.research-row{display:grid;grid-template-columns:70px 1fr 40px;gap:24px;align-items:start;padding:28px 0;border-bottom:1px solid var(--line)}.research-row h3{margin:9px 0}.research-row p{max-width:70ch;margin:0;color:var(--muted);font-size:.88rem}.research-row .eyebrow{font-size:.62rem}.row-arrow{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:1rem}
+.approach-panel{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:end;overflow:hidden}.approach-panel h2{margin:22px 0 0;font-size:clamp(2.2rem,4.6vw,4.2rem)}.approach-panel h2 span{color:var(--accent)}.approach-copy{position:relative;z-index:1}.approach-copy p{max-width:48ch}.approach-copy a{display:inline-flex;gap:12px;color:var(--accent);font-size:.84rem;font-weight:800;text-decoration:none}.approach-mark{position:absolute;right:20px;top:-85px;color:#ffffff08;font:700 19rem "Space Grotesk",sans-serif;letter-spacing:-.12em;pointer-events:none}
+.closing{padding-top:30px}.closing h2{font-size:clamp(2rem,4vw,3.5rem)}
+@keyframes halo-turn{to{transform:rotate(360deg)}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-bottom:95px}.hero-art{min-height:440px;max-width:680px;width:100%}.hero-footnote{bottom:26px}.featured-grid{grid-template-columns:1fr 1fr}.project-featured{grid-column:span 2;grid-row:auto;min-height:340px}.approach-panel{grid-template-columns:1fr}.approach-mark{font-size:14rem;top:auto;bottom:-75px}}
+@media(max-width:620px){.hero{padding-top:68px;gap:38px}.hero h1{font-size:clamp(2.8rem,13vw,4.4rem)}.hero-actions .button{width:100%}.hero-art{min-height:380px}.art-caption{left:18px;right:18px;bottom:48px}.art-top{left:18px;right:18px}.art-coordinate{right:18px;font-size:.5rem}.hero-footnote{font-size:.48rem}.intro-inner{grid-template-columns:1fr;gap:12px;padding-block:25px}.featured-grid{grid-template-columns:1fr}.project-featured{grid-column:auto}.project-card{min-height:340px}.research-row{grid-template-columns:35px 1fr 30px;gap:12px}.research-row .row-arrow{width:30px;height:30px}.approach-panel{padding:27px}.approach-panel h2{font-size:2.25rem}.social-row{gap:18px}}
+@media(prefers-reduced-motion:reduce){.node-halo{animation:none}}
 </style>

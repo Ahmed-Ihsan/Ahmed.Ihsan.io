@@ -3,15 +3,40 @@ import Base from "../layouts/Base.astro";
 import { profile } from "../data";
 ---
 <Base title="Contact — Ahmed Ihsan" description="Contact Ahmed Ihsan about AI security, detection engineering, research and software engineering opportunities.">
-  <section class="container contact">
-    <p class="eyebrow">CONTACT / COLLABORATION</p>
-    <h1>Let's build something<br /><span>worth measuring.</span></h1>
-    <p class="lead">I am open to conversations about AI security, detection engineering, applied research and software engineering opportunities.</p>
-    <a class="email" href={"mailto:" + profile.email}>{profile.email}</a>
-    <div class="links"><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a><a href={profile.kaggle}>Kaggle ↗</a></div>
-    <p class="muted location">Based in {profile.location} · Open to remote opportunities</p>
+  <section class="container contact-wrap">
+    <div class="contact-copy" data-animate>
+      <p class="eyebrow">CONTACT / COLLABORATION</p>
+      <h1>Let's build something<br /><span>worth measuring.</span></h1>
+      <p class="lead">I am open to conversations about AI security, detection engineering, applied research and software engineering opportunities.</p>
+      <a class="contact-email" href={"mailto:" + profile.email}>{profile.email}<span>↗</span></a>
+      <div class="contact-links">
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href={profile.kaggle} target="_blank" rel="noopener noreferrer">Kaggle ↗</a>
+      </div>
+    </div>
+    <aside class="contact-card dark-panel" data-animate>
+      <span class="contact-card-index">LET'S CONNECT / 01</span>
+      <div class="contact-orbit"><span>AI</span><i></i><b></b></div>
+      <p class="eyebrow">CURRENTLY INTERESTED IN</p>
+      <ul><li>AI & detection engineering</li><li>Network security research</li><li>Applied machine learning</li><li>Thoughtful software projects</li></ul>
+      <div class="contact-location"><span>LOCATION</span><strong>{profile.location} · Open to remote opportunities</strong></div>
+    </aside>
   </section>
 </Base>
 <style>
-.contact{padding-block:clamp(90px,14vw,170px) 150px}.contact h1{margin:24px 0}.contact h1 span{color:var(--accent-ink)}.email{display:inline-block;margin-top:32px;font-size:clamp(1.5rem,4vw,3.2rem);font-weight:800;letter-spacing:-.05em;overflow-wrap:anywhere;text-decoration-color:var(--accent-ink)}.links{display:flex;flex-wrap:wrap;gap:24px;margin-top:30px}.links a{font-weight:800;text-decoration:none}.location{margin-top:52px;font-size:.85rem}
+.contact-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,7vw,90px);align-items:center;padding-block:clamp(80px,11vw,145px) clamp(90px,13vw,160px)}
+.contact-copy h1{margin:22px 0}.contact-copy h1 span{color:var(--accent-ink)}.contact-copy .lead{max-width:56ch}
+.contact-email{display:inline-flex;align-items:center;gap:16px;margin-top:35px;font:600 clamp(1.25rem,3vw,2.25rem) "Space Grotesk",sans-serif;letter-spacing:-.04em;text-decoration-color:var(--accent-ink);overflow-wrap:anywhere}
+.contact-email span{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:1rem;flex-shrink:0}
+.contact-links{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px}.contact-links a{font-size:.8rem;font-weight:800;text-decoration:none}
+.contact-card{position:relative;overflow:hidden;min-height:500px;padding:30px}.contact-card-index{position:relative;z-index:1;color:#aab8b0;font: .63rem "DM Mono",monospace;letter-spacing:.12em}
+.contact-orbit{position:relative;display:grid;place-items:center;width:190px;height:190px;margin:32px auto 34px;border:1px solid #c6f36b55;border-radius:50%;box-shadow:0 0 0 25px #c6f36b0b,0 0 0 52px #c6f36b08}
+.contact-orbit:before,.contact-orbit:after{content:"";position:absolute;border:1px dashed #c6f36b55;border-radius:50%}.contact-orbit:before{inset:23px}.contact-orbit:after{inset:-22px}
+.contact-orbit span{display:grid;place-items:center;width:72px;height:72px;border-radius:22px;background:var(--accent);color:var(--ink);font:700 1.7rem "Space Grotesk",sans-serif;letter-spacing:-.1em}
+.contact-orbit i,.contact-orbit b{position:absolute;width:9px;height:9px;border-radius:50%;background:#c6f36b}.contact-orbit i{top:18px;right:35px}.contact-orbit b{bottom:23px;left:25px;background:#f5f5f0}
+.contact-card>.eyebrow{margin-bottom:10px}.contact-card ul{margin:0;padding:0;list-style:none}.contact-card li{padding:9px 0;border-bottom:1px solid #ffffff20;color:#d5ded9;font-size:.82rem}
+.contact-location{display:grid;gap:5px;margin-top:25px}.contact-location span{color:#aab8b0;font: .6rem "DM Mono",monospace;letter-spacing:.1em}.contact-location strong{color:var(--accent);font-size:.78rem}
+@media(max-width:850px){.contact-wrap{grid-template-columns:1fr}.contact-card{max-width:600px;width:100%}}
+@media(max-width:600px){.contact-wrap{padding-top:66px}.contact-copy h1{font-size:clamp(2.7rem,12vw,4.2rem)}.contact-email{font-size:1.3rem}.contact-card{min-height:460px;padding:24px}}
 </style>

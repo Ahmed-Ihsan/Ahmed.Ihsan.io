@@ -1,5 +1,56 @@
 ---
-import Base from "../../layouts/Base.astro";import {research} from "../../data";
+import Base from "../../layouts/Base.astro";
+import { research } from "../../data";
 ---
-<Base title="Research — Ahmed Ihsan" description="Research questions and comparative evaluations in network security, anomaly detection and machine learning."><section class="container page-hero"><p class="eyebrow">RESEARCH / INDEX</p><h1>Questions, experiments<br/><span>and evidence.</span></h1><p class="lead">A research log focused on measurable questions in AI and cybersecurity. Findings are separated from hypotheses, and limitations remain visible.</p></section><section class="container section"><div class="head"><div><p class="eyebrow">ACTIVE AND COMPLETED DIRECTIONS</p><h2>Research tracks</h2></div></div><div class="grid2">{research.map(r=><article class="card"><div class="top"><span class="eyebrow">{r.area}</span><span class="tag">{r.status}</span></div><h3>{r.title}</h3><p class="muted">{r.summary}</p><div class="question"><span class="eyebrow">RESEARCH QUESTION</span><strong>{r.question}</strong></div></article>)}</div></section><section class="container section"><div class="dark"><p class="eyebrow">EVALUATION PRINCIPLES</p><h2>Evidence before claims.</h2><div class="principles"><div><b>01 / Baselines</b><p>Compare against credible and appropriately tuned alternatives.</p></div><div><b>02 / Protocol</b><p>Document datasets, splits, thresholds and evaluation conditions.</p></div><div><b>03 / Failure analysis</b><p>Report missed detections, false alarms and negative results.</p></div><div><b>04 / Reproducibility</b><p>Keep code, configurations and result provenance connected.</p></div></div></div></section></Base>
-<style>.page-hero{padding-block:clamp(72px,11vw,130px) 48px}.page-hero h1{margin:22px 0}.page-hero h1 span{color:var(--accent-ink)}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.card h3{margin:24px 0 12px}.question{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:18px;margin-top:22px}.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 40px;margin-top:32px}.principles b{color:var(--accent)}.principles p{margin:7px 0 0}@media(max-width:620px){.principles{grid-template-columns:1fr}}</style>
+<Base title="Research — Ahmed Ihsan" description="Research questions and comparative evaluations in network security, anomaly detection and machine learning.">
+  <section class="container page-hero">
+    <p class="eyebrow">RESEARCH / FIELD NOTES</p>
+    <h1>Questions first.<br /><span>Evidence always.</span></h1>
+    <p class="lead">A research log focused on measurable questions in AI and cybersecurity. Findings are separated from hypotheses, and limitations remain visible.</p>
+    <div class="page-meta"><span>03 RESEARCH TRACKS</span><span>METHOD · EVIDENCE · LIMITATIONS</span></div>
+  </section>
+  <section class="container section tracks-section">
+    <div class="section-head" data-animate><div><p class="eyebrow">ACTIVE AND COMPLETED DIRECTIONS</p><h2>Research tracks</h2><p>Each track starts with a question, then earns its conclusions through a documented evaluation.</p></div></div>
+    <div class="track-list">
+      {research.map((item, index) => <article class="track-card" data-animate>
+        <div class="track-index"><span>0{index + 1}</span><i></i></div>
+        <div class="track-content">
+          <div class="track-meta"><span class="eyebrow">{item.area}</span><span class="status neutral">{item.status}</span></div>
+          <h3>{item.title}</h3>
+          <p>{item.summary}</p>
+          <div class="research-question"><span class="eyebrow">THE QUESTION</span><strong>{item.question}</strong></div>
+        </div>
+      </article>)}
+    </div>
+  </section>
+  <section class="container section">
+    <div class="method-panel dark-panel" data-animate>
+      <div class="method-intro"><p class="eyebrow">EVALUATION STANDARD</p><h2>Evidence before claims.</h2><p>Performance is meaningful only when the protocol, operating conditions and failure costs are clear.</p></div>
+      <div class="method-grid">
+        <article><span>01</span><div><h3>Baselines</h3><p>Compare against credible and appropriately tuned alternatives.</p></div></article>
+        <article><span>02</span><div><h3>Protocol</h3><p>Document datasets, splits, thresholds and evaluation conditions.</p></div></article>
+        <article><span>03</span><div><h3>Failure analysis</h3><p>Report missed detections, false alarms and negative results.</p></div></article>
+        <article><span>04</span><div><h3>Reproducibility</h3><p>Keep code, configurations and result provenance connected.</p></div></article>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+.page-meta{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:42px;padding-top:17px;border-top:1px solid var(--line);color:#87918b;font: .62rem "DM Mono",monospace;letter-spacing:.1em}
+.tracks-section{padding-top:40px}.track-list{border-top:1px solid var(--line)}
+.track-card{display:grid;grid-template-columns:100px 1fr;gap:26px;padding:34px 0;border-bottom:1px solid var(--line)}
+.track-index{display:flex;align-items:flex-start;gap:15px;color:#87918b;font: .75rem "DM Mono",monospace}.track-index i{display:block;width:28px;height:1px;margin-top:9px;background:var(--accent-ink)}
+.track-meta{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.track-meta .eyebrow{font-size:.62rem}
+.track-content h3{margin:17px 0 11px;font-size:clamp(1.45rem,2.6vw,2.15rem)}
+.track-content>p{max-width:75ch;color:var(--muted);font-size:.9rem}
+.research-question{display:grid;gap:8px;max-width:78ch;margin-top:24px;padding:17px 20px;border-left:3px solid var(--accent-ink);background:#edf0e9}
+.research-question .eyebrow{font-size:.59rem}.research-question strong{font:500 1rem/1.55 "Space Grotesk",sans-serif}
+.method-panel{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:start}
+.method-intro h2{margin:16px 0}.method-intro>p:last-child{max-width:38ch}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px 28px}
+.method-grid article{display:grid;grid-template-columns:32px 1fr;gap:12px}
+.method-grid article>span{color:var(--accent);font: .7rem "DM Mono",monospace;padding-top:4px}
+.method-grid h3{font-size:1.05rem;margin:0 0 8px}.method-grid p{margin:0;font-size:.82rem}
+@media(max-width:800px){.method-panel{grid-template-columns:1fr;gap:28px}}
+@media(max-width:600px){.track-card{grid-template-columns:38px 1fr;gap:12px;padding:26px 0}.track-index{gap:7px}.track-index i{width:12px}.method-grid{grid-template-columns:1fr}.page-meta{font-size:.55rem}}
+</style>

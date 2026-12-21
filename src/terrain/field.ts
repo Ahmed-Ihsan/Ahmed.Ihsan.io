@@ -30,13 +30,13 @@ export interface Tally {
   falseAlarms: number;
 }
 
-export const LEVELS = 12;
+export const LEVELS = 18;
 export const GROUND = { halfWidth: 8, halfDepth: 6 };
 
 const EDGE_MARGIN = 0.45;
 const MIN_SPACING = 0.27;
 const MAX_PLACEMENT_TRIES = 40;
-const ATTACK_LEVEL_CEILING = 3;
+const ATTACK_LEVEL_CEILING = 4;
 const ATTACK_MIMICRY_RATE = 0.22;
 const RECOGNISED_RATE = 0.72;
 

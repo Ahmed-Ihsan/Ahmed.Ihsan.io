@@ -1,24 +1,34 @@
 import * as THREE from "three";
-import { createFlows, createRandom, isFlagged, placeFlow, tally, type Flow, type Tally } from "./field.ts";
-import { COLORS, PLATE_HEIGHT, TERRACE_HEIGHT } from "./model.ts";
+import { LEVELS, createFlows, createRandom, isFlagged, placeFlow, tally, type Flow, type Tally } from "./field.ts";
+import type { Palette } from "./palette.ts";
+import { SHEET_HEIGHT, TERRACE_HEIGHT } from "./model.ts";
 
 const GRAVITY = 26;
-const BOUNCE = 0.3;
-const REST_SPEED = 0.9;
+const BOUNCE = 0.16;
+const REST_SPEED = 1.4;
 const LIFT_RATE = 5.5;
 const COLOR_RATE = 9;
 const DROP_HEIGHT = 11;
 const ENTRANCE_SECONDS = 2.6;
 const TRIAGE_PAUSE_SECONDS = 1.5;
 const SEED = 7;
+/** Falling flows stretch into fine lines, like drawn rain, and settle back into dots. */
+const STREAK_PER_SPEED = 0.6;
+const LONGEST_STREAK = 11;
+const STREAK_SLIMNESS = 0.8;
+/** Flows thicken from nothing over this distance, so none hang in the air before they fall. */
+const FADE_IN_DISTANCE = 4;
+/** Above this share of the height, terraces are dark enough to need light dots. */
+const PEAK_SHARE = 0.55;
 
-/** "terrain": every flow lies on the hills. "triage": recognised flows wait on the glass. */
+/** "terrain": every flow lies on the hills. "triage": recognised flows wait on the sheet above. */
 export type Arrangement = "terrain" | "triage";
 
 interface PiecesOptions {
   normalCount: number;
   attackCount: number;
   radius: number;
+  palette: Palette;
   /** Start with everything already landed. */
   isInstant: boolean;
 }
@@ -30,7 +40,6 @@ interface Piece {
   y: number;
   speed: number;
   delay: number;
-  spin: number;
   color: THREE.Color;
   isResting: boolean;
 }
@@ -50,31 +59,30 @@ export class Pieces {
   private readonly pieces: Piece[];
   private readonly normalMesh: THREE.InstancedMesh;
   private readonly attackMesh: THREE.InstancedMesh;
-  private readonly palette = {
-    quiet: new THREE.Color(COLORS.quiet),
-    alert: new THREE.Color(COLORS.alert),
-    undecided: new THREE.Color(COLORS.undecided),
-  };
+  private readonly palette: Record<"quiet" | "quietOnPeak" | "alert" | "undecided", THREE.Color>;
   private readonly transform = new THREE.Object3D();
   private arrangement: Arrangement = "terrain";
-  private threshold = 1;
+  private threshold = 2;
   private isSettled = false;
   private nextArrival = 0;
 
-  constructor({ normalCount, attackCount, radius, isInstant }: PiecesOptions) {
+  constructor({ normalCount, attackCount, radius, palette, isInstant }: PiecesOptions) {
     this.radius = radius;
-    // Drawn after the water, so an alert keeps its colour when the water covers it.
-    const material = new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.6, transparent: true });
+    this.palette = {
+      quiet: new THREE.Color(palette.quiet),
+      quietOnPeak: new THREE.Color(palette.quietOnPeak),
+      alert: new THREE.Color(palette.alert),
+      undecided: new THREE.Color(palette.undecided),
+    };
+    // Drawn after the mist, so an alert keeps its colour when the mist covers it.
+    const material = new THREE.MeshLambertMaterial({ transparent: true });
     this.normalMesh = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(radius, 20, 14), material, normalCount,
+      new THREE.SphereGeometry(radius, 10, 7), material, normalCount,
     );
     this.attackMesh = new THREE.InstancedMesh(
-      new THREE.OctahedronGeometry(radius * 1.55), material.clone(), attackCount,
+      new THREE.OctahedronGeometry(radius * 1.5), material, attackCount,
     );
-    (this.attackMesh.material as THREE.MeshPhysicalMaterial).flatShading = true;
     for (const mesh of [this.normalMesh, this.attackMesh]) {
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       mesh.renderOrder = 1;
       this.group.add(mesh);
@@ -87,7 +95,6 @@ export class Pieces {
       y: DROP_HEIGHT,
       speed: 0,
       delay: this.random() * ENTRANCE_SECONDS,
-      spin: this.random() * Math.PI,
       color: this.palette.quiet.clone(),
       isResting: false,
     }));
@@ -178,7 +185,7 @@ export class Pieces {
 
   private move(piece: Piece, seconds: number): void {
     const isLifting = this.arrangement === "triage" && !this.hasDropped(piece);
-    const rest = isLifting ? PLATE_HEIGHT + this.radius : this.restingHeight(piece);
+    const rest = isLifting ? SHEET_HEIGHT + this.radius : this.restingHeight(piece);
 
     if (isLifting) {
       piece.y += (rest - piece.y) * Math.min(1, LIFT_RATE * seconds);
@@ -195,7 +202,6 @@ export class Pieces {
 
     piece.speed -= GRAVITY * seconds;
     piece.y += piece.speed * seconds;
-    piece.spin += seconds * 4;
     if (piece.y > rest) return;
     piece.y = rest;
     piece.speed = Math.abs(piece.speed) * BOUNCE;
@@ -208,8 +214,8 @@ export class Pieces {
   }
 
   private restingHeight({ flow }: Piece): number {
-    const isOnPlate = this.arrangement === "triage" && flow.isRecognised;
-    return (isOnPlate ? PLATE_HEIGHT : flow.level * TERRACE_HEIGHT) + this.radius;
+    const isOnSheet = this.arrangement === "triage" && flow.isRecognised;
+    return (isOnSheet ? SHEET_HEIGHT : flow.level * TERRACE_HEIGHT) + this.radius;
   }
 
   private targetColor(piece: Piece): THREE.Color {
@@ -219,14 +225,20 @@ export class Pieces {
       }
       if (!piece.isResting) return this.palette.undecided;
     }
-    return isFlagged(piece.flow.level, this.threshold) ? this.palette.alert : this.palette.quiet;
+    const { level } = piece.flow;
+    if (isFlagged(level, this.threshold)) return this.palette.alert;
+    return level / LEVELS > PEAK_SHARE ? this.palette.quietOnPeak : this.palette.quiet;
   }
 
   private write(): void {
     for (const piece of this.pieces) {
       const mesh = piece.flow.isAttack ? this.attackMesh : this.normalMesh;
-      this.transform.position.set(piece.flow.x, piece.y, piece.flow.z);
-      this.transform.rotation.set(0, piece.spin, 0);
+      const streak = piece.isResting ? 0 : Math.min(LONGEST_STREAK, Math.abs(piece.speed) * STREAK_PER_SPEED);
+      const presence = Math.min(1, (DROP_HEIGHT - piece.y) / FADE_IN_DISTANCE);
+      const width = presence * (1 - STREAK_SLIMNESS * Math.min(1, streak / 4));
+      this.transform.scale.set(width, presence * (1 + streak), width);
+      // Stretch upwards from the leading end, so a line lands where its dot will rest.
+      this.transform.position.set(piece.flow.x, piece.y + streak * this.radius, piece.flow.z);
       this.transform.updateMatrix();
       mesh.setMatrixAt(piece.slot, this.transform.matrix);
       mesh.setColorAt(piece.slot, piece.color);

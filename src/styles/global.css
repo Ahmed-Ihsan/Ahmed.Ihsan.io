@@ -1,15 +1,27 @@
 @import "@fontsource-variable/alexandria/wght.css";
+/* Only for the name in Arabic. */
+@import "@fontsource/aref-ruqaa/arabic-400.css";
 
 :root {
   color-scheme: light;
-  --lapis: #1a3c9e;
-  --lapis-deep: #16338c;
-  --ink: #0f2260;
-  --ink-soft: #4a5786;
-  --glaze: #f3f6f7;
-  --line: #ccd6e6;
-  --turquoise: #58d0d6;
-  --ochre: #ffae1f;
+  --ink: #1d2b36;
+  --ink-soft: #5a6872;
+  --page: #f6f7f6;
+  --line: #d3dadb;
+  --accent: #b83a24;
+  /* The footer band. */
+  --band: #1d2b36;
+  --band-ink: #eef1f0;
+  /* The opening: an ink landscape on paper. Vermilion is only ever an alert. */
+  --scene-paper: #e9edec;
+  --scene-foot: #dfe6e6;
+  --scene-slope: #8fa5af;
+  --scene-peak: #21394a;
+  --scene-line: #1d2b36;
+  --scene-quiet: #3b4e5b;
+  --scene-quiet-on-peak: #cfdadd;
+  --scene-alert: #c23a22;
+  --scene-undecided: #8b9aa3;
   --gutter: clamp(20px, 5vw, 72px);
   --section-gap: clamp(72px, 10vw, 136px);
   font-family: "Alexandria Variable", system-ui, sans-serif;
@@ -19,7 +31,7 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--glaze);
+  background: var(--page);
   color: var(--ink);
   font-size: 1.0625rem;
   font-weight: 350;
@@ -28,17 +40,17 @@ body {
 }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-h1, h2, h3 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; text-wrap: balance; }
+h1, h2, h3 { font-weight: 400; letter-spacing: -0.03em; line-height: 1.12; text-wrap: balance; }
 h2 { font-size: clamp(1.75rem, 3.2vw, 2.6rem); }
-h3 { font-size: clamp(1.25rem, 1.9vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.25; }
+h3 { font-weight: 500; font-size: clamp(1.25rem, 1.9vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.25; }
 p { text-wrap: pretty; }
 img, video, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--ochre); outline-offset: 4px; border-radius: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 
 .wrap { width: min(100% - var(--gutter) * 2, 1240px); margin-inline: auto; }
-.on-lapis { background: var(--lapis); color: #fff; }
+.on-band { background: var(--band); color: var(--band-ink); }
 
 .page-head { padding-block: clamp(56px, 9vw, 120px) clamp(48px, 7vw, 88px); }
 .page-head h1 { max-width: 15ch; font-size: clamp(2.6rem, 6.4vw, 5.25rem); letter-spacing: -0.045em; line-height: 1.02; }

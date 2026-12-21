@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toRegions, traceContours } from "../src/terrain/contours.ts";
+import { FrameGovernor } from "../src/terrain/governor.ts";
 import {
   GROUND, LEVELS, createFlows, createRandom, density, isFlagged, levelAt, tally,
 } from "../src/terrain/field.ts";
@@ -73,4 +74,34 @@ test("a default threshold still misses some attacks and raises some false alarms
   const { missed, falseAlarms } = tally(flows, 2);
   assert.ok(missed > 0 && falseAlarms > 0);
   assert.equal(isFlagged(2, 2), false);
+});
+
+function drawFrames(governor: FrameGovernor, count: number, duration: number): number {
+  let changes = 0;
+  for (let frame = 0; frame <= count; frame += 1) if (governor.record(frame * duration)) changes += 1;
+  governor.rest();
+  return changes;
+}
+
+test("fast devices keep full sharpness", () => {
+  const governor = new FrameGovernor(3);
+  assert.equal(drawFrames(governor, 200, 17), 0);
+  assert.equal(governor.pixelRatio, 1.5);
+});
+
+test("slow devices lose sharpness first, then optional motion", () => {
+  const governor = new FrameGovernor(2);
+  assert.equal(drawFrames(governor, 60, 120), 2);
+  assert.equal(governor.pixelRatio, 0.75);
+  assert.equal(governor.isStruggling, true);
+});
+
+test("pauses between drawn frames do not count as slow frames", () => {
+  const governor = new FrameGovernor(1);
+  for (let index = 0; index < 60; index += 1) {
+    governor.record(index * 1000);
+    governor.record(index * 1000 + 16);
+    governor.rest();
+  }
+  assert.equal(governor.pixelRatio, 1);
 });

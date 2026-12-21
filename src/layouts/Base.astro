@@ -30,7 +30,7 @@ const shareImage = new URL(base + "media/share.jpg", Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={isOverStage ? "#1a3c9e" : "#f3f6f7"} />
+    <meta name="theme-color" content={isOverStage ? "#e9edec" : "#f6f7f6"} />
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -57,7 +57,7 @@ const shareImage = new URL(base + "media/share.jpg", Astro.site);
 
     <main id="main"><slot /></main>
 
-    <footer class="on-lapis">
+    <footer class="on-band">
       <div class="wrap footer-inner">
         {hasContactFooter && (
           <div class="footer-contact">
@@ -82,7 +82,7 @@ const shareImage = new URL(base + "media/share.jpg", Astro.site);
   .skip-link { position: absolute; left: 16px; top: -80px; z-index: 100; padding: 10px 16px; background: var(--ink); color: #fff; }
   .skip-link:focus { top: 12px; }
 
-  .over-stage { position: absolute; inset: 0 0 auto; z-index: 10; color: #fff; }
+  .over-stage { position: absolute; inset: 0 0 auto; z-index: 10; color: var(--ink); }
   .header-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; padding-block: 26px; }
   .home-link { font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
   nav ul { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 2.4vw, 34px); }

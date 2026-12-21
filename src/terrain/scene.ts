@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import { COLORS, TERRACE_HEIGHT, createPlate, createReflections, createTerrain, createWater } from "./model.ts";
+import { FrameGovernor } from "./governor.ts";
+import { FirstStage, Mist, TERRACE_HEIGHT, createTerrain } from "./model.ts";
+import { readPalette } from "./palette.ts";
 import { Pieces, type PieceReport } from "./pieces.ts";
 import type { Tally } from "./field.ts";
 
@@ -23,19 +25,19 @@ const FIELD_OF_VIEW = 26;
 const CAMERA_RATE = 4.5;
 const DRAG_RATE = 0.006;
 const DRAG_LIMIT = 1.4;
-const WATER_RATE = 6;
-const PLATE_OPACITY = 0.3;
-const ARRIVAL_SECONDS = 0.9;
-const MAX_FRAME_SECONDS = 1 / 30;
-const MAX_PIXEL_RATIO = 2;
+const MIST_RATE = 5;
+const SHEET_RATE = 5;
+/** Long enough that the scene rests, and draws nothing, most of the time. */
+const ARRIVAL_SECONDS = 4.5;
+const MAX_FRAME_SECONDS = 1 / 12;
 const COMPACT_WIDTH = 820;
 const SHORT_HEIGHT = 740;
-const SHORT_PHONE_SCALE = 2.9;
+const SHORT_PHONE_SCALE = 2.6;
 
 /** One camera view per panel: opening, threshold, two stages. */
 const VIEWS: View[] = [
   { azimuth: -0.62, elevation: 0.52, distance: 32, height: 0.9, shift: 0.2, drop: 0.14 },
-  { azimuth: 0.35, elevation: 0.82, distance: 38, height: 0.4, shift: 0.235, drop: 0.3 },
+  { azimuth: 0.35, elevation: 0.82, distance: 34, height: 0.4, shift: 0.225, drop: 0.3 },
   { azimuth: 0.72, elevation: 0.27, distance: 37, height: 2.4, shift: 0.225, drop: 0.18 },
 ];
 
@@ -44,15 +46,17 @@ export class TerrainScene {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 120);
   private readonly pieces: Pieces;
-  private readonly water = createWater();
-  private readonly plate = createPlate();
+  private readonly mist: Mist;
+  private readonly firstStage: FirstStage;
+  private readonly governor = new FrameGovernor(window.devicePixelRatio);
   private readonly raycaster = new THREE.Raycaster();
   private readonly view: View = { ...VIEWS[0]! };
   private readonly isReducedMotion: boolean;
 
   private progress = 0;
-  private threshold = 1;
-  private waterHeight = 0;
+  private threshold = 2;
+  private mistHeight = 0;
+  private sheetPresence = 0;
   private dragAngle = 0;
   private dragTarget = 0;
   private sinceArrival = 0;
@@ -64,22 +68,28 @@ export class TerrainScene {
   constructor({ canvas, isReducedMotion }: SceneOptions) {
     this.isReducedMotion = isReducedMotion;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Only the hills cast shadows and they never move, so one shadow pass is enough.
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
 
-    this.scene.background = new THREE.Color(COLORS.background);
-    this.scene.environment = createReflections(this.renderer);
-    this.scene.environmentIntensity = 0.55;
+    const palette = readPalette(canvas);
+    this.scene.background = new THREE.Color(palette.paper);
 
     const isCompact = window.innerWidth < COMPACT_WIDTH;
     this.pieces = new Pieces({
-      normalCount: isCompact ? 170 : 300,
-      attackCount: isCompact ? 26 : 45,
-      radius: isCompact ? 0.17 : 0.125,
+      normalCount: isCompact ? 100 : 170,
+      attackCount: isCompact ? 18 : 28,
+      radius: isCompact ? 0.1 : 0.064,
+      palette,
       isInstant: isReducedMotion,
     });
-    this.scene.add(createTerrain(), this.pieces.group, this.water, this.plate, ...createLights(isCompact));
+    this.mist = new Mist(palette);
+    this.firstStage = new FirstStage(palette);
+    this.scene.add(
+      createTerrain(palette), this.mist.group, this.firstStage.group, this.pieces.group, ...createLights(),
+    );
     this.resize();
   }
 
@@ -122,7 +132,7 @@ export class TerrainScene {
   resize(): void {
     const { clientWidth: width, clientHeight: height } = this.renderer.domElement;
     if (width === 0 || height === 0) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+    this.renderer.setPixelRatio(this.governor.pixelRatio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.placeInFrame();
@@ -156,41 +166,41 @@ export class TerrainScene {
 
     this.admitTraffic(seconds);
     const piecesMoved = this.pieces.update(seconds);
-    const waterMoved = this.moveWater(seconds);
-    const plateMoved = this.fadePlate(seconds);
+    const mistMoved = this.moveMist(seconds);
+    const sheetMoved = this.drawSheet(seconds);
     const cameraMoved = this.moveCamera(seconds);
-    if (!(piecesMoved || waterMoved || plateMoved || cameraMoved || this.needsRender)) return;
-
-    this.renderer.shadowMap.autoUpdate = piecesMoved || this.needsRender;
+    if (!(piecesMoved || mistMoved || sheetMoved || cameraMoved || this.needsRender)) {
+      this.governor.rest();
+      return;
+    }
+    if (this.governor.record(time)) this.resize();
     this.needsRender = false;
     this.renderer.render(this.scene, this.camera);
   };
 
   /** New flows keep landing on the opening view only, so the counts hold still while they are read. */
   private admitTraffic(seconds: number): void {
-    if (this.isTrafficPaused || this.isReducedMotion || this.progress > 0.4) return;
+    if (this.isTrafficPaused || this.isReducedMotion || this.governor.isStruggling || this.progress > 0.4) return;
     this.sinceArrival += seconds;
     if (this.sinceArrival < ARRIVAL_SECONDS) return;
     this.sinceArrival = 0;
     this.pieces.arrive();
   }
 
-  private moveWater(seconds: number): boolean {
+  private moveMist(seconds: number): boolean {
     const isShown = this.progress > 0.5 && this.progress <= 1.5;
-    const target = isShown ? Math.max(0, this.threshold - 0.22) * TERRACE_HEIGHT : 0;
-    if (Math.abs(target - this.waterHeight) < 0.001) return false;
-    this.waterHeight = this.approach(this.waterHeight, target, WATER_RATE * seconds, 0.002);
-    this.water.visible = this.waterHeight > 0.002;
-    this.water.scale.y = Math.max(this.waterHeight, 0.001);
+    const target = isShown ? Math.max(0, this.threshold * TERRACE_HEIGHT - 0.03) : 0;
+    if (Math.abs(target - this.mistHeight) < 0.001) return false;
+    this.mistHeight = this.approach(this.mistHeight, target, MIST_RATE * seconds, 0.002);
+    this.mist.setHeight(this.mistHeight);
     return true;
   }
 
-  private fadePlate(seconds: number): boolean {
-    const material = this.plate.material as THREE.MeshPhysicalMaterial;
-    const target = this.progress > 1.5 ? PLATE_OPACITY : 0;
-    if (material.opacity === target) return false;
-    material.opacity = this.approach(material.opacity, target, 5 * seconds, 0.004);
-    this.plate.visible = material.opacity > 0;
+  private drawSheet(seconds: number): boolean {
+    const target = this.progress > 1.5 ? 1 : 0;
+    if (this.sheetPresence === target) return false;
+    this.sheetPresence = this.approach(this.sheetPresence, target, SHEET_RATE * seconds, 0.01);
+    this.firstStage.setPresence(this.sheetPresence);
     return true;
   }
 
@@ -250,15 +260,14 @@ export class TerrainScene {
   }
 }
 
-function createLights(isCompact: boolean): THREE.Light[] {
-  const sun = new THREE.DirectionalLight("#ffffff", 3.1);
+function createLights(): THREE.Light[] {
+  const sun = new THREE.DirectionalLight("#ffffff", 1.9);
   sun.position.set(-9, 13, 5);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(isCompact ? 1024 : 2048);
-  sun.shadow.radius = 4;
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.03;
-  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 34 });
-  const sky = new THREE.HemisphereLight("#cfe0ff", "#14307f", 1.1);
-  return [sun, sky];
+  sun.shadow.mapSize.setScalar(1024);
+  sun.shadow.radius = 5;
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
+  return [sun, new THREE.HemisphereLight("#ffffff", "#c9d1d3", 1.9)];
 }

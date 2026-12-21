@@ -12,6 +12,7 @@
   "dependencies": {
     "@astrojs/check": "^0.9.4",
     "@fontsource-variable/alexandria": "^5.3.1",
+    "@fontsource/aref-ruqaa": "^5.3.1",
     "astro": "^5.15.0",
     "three": "^0.180.0",
     "typescript": "^5.9.3"

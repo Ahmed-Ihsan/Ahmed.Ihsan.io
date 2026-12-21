@@ -1,12 +1,55 @@
 ---
 import "../styles/global.css";
-import {profile} from "../data";
-const {title="Ahmed Ihsan — AI & Cybersecurity Engineer",description="Research and engineering in AI, network security and reliable software systems."}=Astro.props;
-const base=import.meta.env.BASE_URL;
-const links=[["Home",""],["Research","research/"],["Projects","projects/"],["Engineering","engineering/"],["About","about/"],["Contact","contact/"]];
-const path=Astro.url.pathname.replace(/\\/$/,"");
+import { profile } from "../data";
+const { title = "Ahmed Ihsan — AI & Cybersecurity Engineer", description = "Research and engineering in AI, network security and reliable software systems." } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const links = [["Home", ""], ["Research", "research/"], ["Projects", "projects/"], ["Engineering", "engineering/"], ["About", "about/"], ["Contact", "contact/"]];
+const trimSlash = (value: string) => value.endsWith("/") ? value.slice(0, -1) : value;
+const path = trimSlash(Astro.url.pathname);
+const basePath = trimSlash(base);
 ---
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#f3f1ea"/><meta name="description" content={description}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><link rel="icon" type="image/svg+xml" href={base+"favicon.svg"}/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><title>{title}</title></head><body><a class="skip" href="#main">Skip to content</a><header class="header"><div class="container nav"><a class="brand" href={base}>AI<span>.</span> <b>AHMED IHSAN</b></a><nav aria-label="Main navigation">{links.map(([label,slug])=>{const href=base+slug;const active=slug===""?path===base.replace(/\\/$/,""):path.endsWith("/"+slug.replace(/\\/$/,""));return <a href={href} class:active={active} aria-current={active?"page":undefined}>{label}</a>})}</nav></div></header><main id="main"><slot/></main><footer class="footer"><div class="container footer-inner"><div><strong>{profile.name}</strong><p>Research × Engineering × Security</p></div><div class="footer-links"><a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a><a href={base+"contact/"}>Contact ↗</a></div><small>© {new Date().getFullYear()} Ahmed Ihsan</small></div></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f3f1ea" />
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <link rel="icon" type="image/svg+xml" href={base + "favicon.svg"} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <title>{title}</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href={base}><span>AI.</span><b>AHMED IHSAN</b></a>
+      <nav aria-label="Main navigation">
+        {links.map(([label, slug]) => {
+          const href = base + slug;
+          const active = slug === "" ? path === basePath : path.endsWith("/" + trimSlash(slug));
+          return <a href={href} class={active ? "active" : undefined} aria-current={active ? "page" : undefined}>{label}</a>;
+        })}
+      </nav>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>{profile.name}</strong><p>Research × Engineering × Security</p></div>
+      <div class="footer-links">
+        <a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+        <a href={base + "contact/"}>Contact ↗</a>
+      </div>
+      <small>© {new Date().getFullYear()} Ahmed Ihsan</small>
+    </div>
+  </footer>
+</body>
+</html>
 <style>
-.header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--canvas) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;gap:10px;align-items:center;text-decoration:none;font-size:.76rem;letter-spacing:.1em}.brand:first-letter{color:var(--accent-ink)}.brand span{display:inline-grid;place-items:center;background:var(--dark);color:var(--accent);width:34px;height:34px;border-radius:10px;font-weight:800;letter-spacing:-.08em}.brand b{font-weight:800}.nav nav{display:flex;gap:clamp(12px,2vw,26px)}.nav nav a{font-size:.78rem;font-weight:800;text-decoration:none;color:var(--muted);white-space:nowrap}.nav nav a:hover,.nav nav a.active{color:var(--ink)}.nav nav a.active{text-decoration:underline;text-decoration-color:var(--accent-ink);text-underline-offset:8px}@media(max-width:760px){.nav{align-items:flex-start;flex-direction:column;padding-block:14px;gap:12px}.nav nav{width:100%;overflow-x:auto;padding:2px 0 6px;gap:20px}}
+.header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--canvas) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;gap:10px;align-items:center;text-decoration:none;font-size:.76rem;letter-spacing:.1em}.brand span{display:inline-grid;place-items:center;background:var(--dark);color:var(--accent);width:34px;height:34px;border-radius:10px;font-weight:800;letter-spacing:-.08em}.brand b{font-weight:800}.nav nav{display:flex;gap:clamp(12px,2vw,26px)}.nav nav a{font-size:.78rem;font-weight:800;text-decoration:none;color:var(--muted);white-space:nowrap}.nav nav a:hover,.nav nav a.active{color:var(--ink)}.nav nav a.active{text-decoration:underline;text-decoration-color:var(--accent-ink);text-underline-offset:8px}@media(max-width:760px){.nav{align-items:flex-start;flex-direction:column;padding-block:14px;gap:12px}.nav nav{width:100%;overflow-x:auto;padding:2px 0 6px;gap:20px}}
 </style>

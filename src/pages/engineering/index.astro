@@ -1,43 +1,34 @@
 ---
 import Base from "../../layouts/Base.astro";
+
 const principles = [
-  ["Problem framing", "Define the operational problem and failure conditions before selecting a model or framework."],
-  ["Architecture", "Make boundaries, data flow, dependencies and operational assumptions explicit."],
-  ["Measurement", "Use baselines, representative test conditions and metrics that reflect real costs."],
-  ["Reliability", "Treat testing, observability, security and deployment constraints as part of the design."],
-  ["Honest reporting", "Separate measured results from estimates, hypotheses and unfinished work."],
+  { title: "Problem framing", detail: "Define the operational problem and what failure looks like before choosing a model or framework." },
+  { title: "Architecture", detail: "Make boundaries, data flow, dependencies and operating assumptions explicit." },
+  { title: "Measurement", detail: "Use baselines, realistic test conditions and metrics that reflect real costs." },
+  { title: "Reliability", detail: "Treat testing, observability, security and deployment limits as part of the design." },
+  { title: "Honest reporting", detail: "Separate measured results from estimates, hypotheses and unfinished work." },
 ];
 ---
-<Base title="Engineering — Ahmed Ihsan" description="Engineering principles for reliable AI, cybersecurity and software systems.">
-  <section class="container page-hero">
-    <p class="eyebrow">ENGINEERING / PRACTICE</p>
-    <h1>Build systems<br /><span>that stand up to scrutiny.</span></h1>
-    <p class="lead">The engineering layer connects research ideas to dependable software: architecture, evaluation, implementation and operations.</p>
-    <div class="page-meta"><span>PRINCIPLES OVER TOOL LISTS</span><span>DESIGN · VERIFY · OPERATE</span></div>
-  </section>
-  <section class="container section">
-    <div class="section-head" data-animate><div><p class="eyebrow">ENGINEERING PRINCIPLES</p><h2>How decisions are made</h2><p>Tools change. The quality of the reasoning behind a system should remain inspectable.</p></div></div>
-    <div class="principle-list">
-      {principles.map(([title, detail], index) => <article class="principle-row" data-animate>
-        <span class="number">0{index + 1}</span><div><h3>{title}</h3><p>{detail}</p></div><span class="principle-arrow" aria-hidden="true">↗</span>
-      </article>)}
+<Base title="Engineering, Ahmed Ihsan" description="How Ahmed Ihsan designs, tests and reports on AI, security and software systems.">
+  <header class="wrap page-head">
+    <h1>Engineering</h1>
+    <p>How a research idea becomes software someone can depend on.</p>
+  </header>
+  <section class="wrap section split">
+    <div>
+      <h2>How I make decisions</h2>
+      <p class="split-note">Tools change. The reasoning behind a system should stay easy to inspect.</p>
     </div>
+    <ul class="rows">
+      {principles.map(({ title, detail }) => <li><h3>{title}</h3><p>{detail}</p></li>)}
+    </ul>
   </section>
-  <section class="container section">
-    <div class="decision-panel dark-panel" data-animate>
-      <div><p class="eyebrow">DECISION RECORD</p><h2>Architecture is a set of trade-offs.</h2></div>
-      <div><p>For each substantial system, explain the constraints, alternatives considered, decision rationale, verification method and consequences — not just the technology list.</p><div class="decision-tags"><span>CONSTRAINTS</span><span>ALTERNATIVES</span><span>RATIONALE</span><span>VERIFICATION</span></div></div>
-    </div>
+  <section class="wrap section split">
+    <h2>What I write down</h2>
+    <p class="record">For each substantial system: the constraints, the alternatives I considered, why I chose this one, how I checked it and what it costs. A list of technologies is not an explanation.</p>
   </section>
 </Base>
+
 <style>
-.page-meta{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:42px;padding-top:17px;border-top:1px solid var(--line);color:#87918b;font: .62rem "DM Mono",monospace;letter-spacing:.1em}
-.principle-list{border-top:1px solid var(--line)}
-.principle-row{display:grid;grid-template-columns:80px 1fr 42px;gap:24px;align-items:start;padding:28px 0;border-bottom:1px solid var(--line)}
-.principle-row>.number{padding-top:7px}.principle-row h3{margin:0 0 9px;font-size:clamp(1.3rem,2.4vw,1.9rem)}.principle-row p{max-width:68ch;margin:0;color:var(--muted);font-size:.9rem}
-.principle-arrow{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font-size:1rem}
-.decision-panel{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:end}.decision-panel h2{margin:16px 0 0}.decision-panel>div:nth-child(2)>p{max-width:55ch}
-.decision-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}.decision-tags span{padding:7px 10px;border:1px solid #ffffff30;border-radius:999px;color:var(--accent);font: .6rem "DM Mono",monospace;letter-spacing:.08em}
-@media(max-width:760px){.decision-panel{grid-template-columns:1fr;gap:24px}}
-@media(max-width:600px){.principle-row{grid-template-columns:36px 1fr 30px;gap:12px;padding:23px 0}.principle-arrow{width:29px;height:29px}.page-meta{font-size:.55rem}}
+  .record { max-width: 40ch; font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.5; }
 </style>

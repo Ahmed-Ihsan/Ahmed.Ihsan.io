@@ -1,63 +1,60 @@
 ---
 import Base from "../layouts/Base.astro";
-import { profile, experience, skillGroups, education } from "../data";
+import { education, experience, skillGroups } from "../data";
+
+const base = import.meta.env.BASE_URL;
 ---
-<Base title="About — Ahmed Ihsan" description="About Ahmed Ihsan: AI, cybersecurity, software engineering and technical leadership.">
-  <section class="container page-hero">
-    <p class="eyebrow">ABOUT / THE PERSON BEHIND THE WORK</p>
-    <h1>Research-minded.<br /><span>Engineering-led.</span></h1>
-    <p class="lead">I work across AI, cybersecurity and software engineering, with a particular interest in building detection systems that can be evaluated under realistic constraints.</p>
-  </section>
-  <section class="container section profile-section">
-    <article class="profile-copy" data-animate>
-      <p class="eyebrow">PROFESSIONAL FOCUS</p><h2>Connecting models to operational systems.</h2>
-      <p>My work combines machine learning experimentation with practical software development. I am especially interested in network intrusion detection, anomaly detection, model evaluation and the engineering practices needed to make systems reliable.</p>
-      <p>I also build full-stack applications and offline AI workflows, and contribute to technical team planning and delivery.</p>
-    </article>
-    <aside class="profile-aside dark-panel" data-animate>
-      <p class="eyebrow">FOCUS AREAS</p>
-      <ul><li>AI & machine learning</li><li>Network security and NIDS</li><li>Detection engineering</li><li>Backend and full-stack systems</li><li>Technical leadership</li></ul>
-      <div class="profile-location"><span>BASED IN</span><strong>{profile.location}</strong></div>
-    </aside>
-  </section>
-  <section class="container section">
-    <div class="section-head" data-animate><div><p class="eyebrow">CAREER / EXPERIENCE</p><h2>A path across disciplines.</h2></div></div>
-    <ol class="career-list">
-      {experience.map((item, index) => <li class="career-item" data-animate>
-        <span class="career-index">0{index + 1}</span><div class="career-period">{item.period}</div>
-        <div class="career-role"><h3>{item.role}</h3><ul>{item.points.map((point) => <li>{point}</li>)}</ul></div>
-      </li>)}
+<Base title="About Ahmed Ihsan" description="Experience, skills and education of Ahmed Ihsan, a software engineer in Baghdad working on AI and network security.">
+  <header class="wrap page-head intro">
+    <div>
+      <h1>About</h1>
+      <p>I am a software engineer in Baghdad. I work on network intrusion detection, anomaly detection and the engineering that makes models reliable, and I build full-stack applications and offline AI tools.</p>
+    </div>
+    <img src={base + "media/portrait.webp"} width="472" height="590" alt="Ahmed Ihsan in a black suit and tie" />
+  </header>
+
+  <section class="wrap section split">
+    <h2>Experience</h2>
+    <ol class="rows">
+      {experience.map(({ period, role, points }) => (
+        <li class="dated">
+          <p class="soft">{period}</p>
+          <div>
+            <h3>{role}</h3>
+            {points.map((point) => <p>{point}</p>)}
+          </div>
+        </li>
+      ))}
     </ol>
   </section>
-  <section class="container section">
-    <div class="section-head" data-animate><div><p class="eyebrow">CAPABILITIES / TOOLKIT</p><h2>Skills & tools</h2><p>A working toolkit grouped by the problems it helps solve.</p></div></div>
-    <div class="skill-grid">
-      {skillGroups.map((group, index) => <article class="skill-card" data-animate><span class="number">0{index + 1}</span><h3>{group.title}</h3><p>{group.items}</p></article>)}
-    </div>
+
+  <section class="wrap section split">
+    <h2>Skills</h2>
+    <dl class="rows skills">
+      {skillGroups.map(({ title, items }) => <div><dt>{title}</dt><dd>{items}</dd></div>)}
+    </dl>
   </section>
-  <section class="container section">
-    <div class="section-head" data-animate><div><p class="eyebrow">EDUCATION / CONTINUOUS LEARNING</p><h2>Background</h2></div></div>
-    <div class="education-grid">
-      {education.map((item, index) => <article class="education-item" data-animate><span class="number">0{index + 1}</span><div><h3>{item.title}</h3><p>{item.detail}</p></div></article>)}
-    </div>
-  </section>
-  <section class="container section">
-    <div class="dark-panel about-closing" data-animate><p class="eyebrow">WORKING PRINCIPLE</p><h2>Quality of evidence over quantity of claims.</h2><p>I prefer clear problem definitions, disciplined experiments, explicit limitations and systems that can be tested and maintained.</p><a class="button light" href={profile.github} target="_blank" rel="noopener noreferrer">Explore GitHub <span class="button-arrow">↗</span></a></div>
+
+  <section class="wrap section split">
+    <h2>Education and training</h2>
+    <ul class="rows">
+      {education.map(({ title, detail }) => <li><h3>{title}</h3><p>{detail}</p></li>)}
+    </ul>
   </section>
 </Base>
+
 <style>
-.profile-section{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(35px,7vw,90px);align-items:start;padding-top:36px}
-.profile-copy h2{max-width:650px;margin:16px 0 22px}.profile-copy>p:not(.eyebrow){max-width:70ch;color:var(--muted);font-size:.92rem}
-.profile-aside{padding:30px}.profile-aside ul{margin:22px 0 30px;padding:0;list-style:none}.profile-aside li{padding:11px 0;border-bottom:1px solid #ffffff20;color:#d4ded7;font-size:.86rem}.profile-location{display:flex;justify-content:space-between;gap:16px;padding-top:18px;border-top:1px solid #ffffff25}.profile-location span{color:#aab8b0;font: .62rem "DM Mono",monospace}.profile-location strong{color:var(--accent);font-size:.8rem}
-.career-list{margin:0;padding:0;border-top:1px solid var(--line);list-style:none}
-.career-item{display:grid;grid-template-columns:42px 150px 1fr;gap:22px;padding:28px 0;border-bottom:1px solid var(--line)}
-.career-index{color:#8b9690;font: .68rem "DM Mono",monospace;padding-top:5px}.career-period{color:var(--accent-ink);font-size:.78rem;font-weight:800;padding-top:3px}
-.career-role h3{margin:0 0 10px;font-size:1.2rem}.career-role ul{margin:0;padding-left:18px;color:var(--muted);font-size:.84rem}.career-role li{padding:3px 0}
-.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.skill-card{padding:24px;border:1px solid var(--line);border-radius:18px;background:#fff}.skill-card h3{margin:17px 0 9px;font-size:1.1rem}.skill-card p{margin:0;color:var(--muted);font-size:.8rem;line-height:1.8}
-.education-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;border-top:1px solid var(--line)}
-.education-item{display:grid;grid-template-columns:38px 1fr;gap:14px;padding:22px 0;border-bottom:1px solid var(--line)}.education-item h3{margin:0 0 8px;font-size:1rem}.education-item p{margin:0;color:var(--muted);font-size:.82rem}
-.about-closing{max-width:950px}.about-closing h2{max-width:750px;margin:16px 0}.about-closing>p:not(.eyebrow){max-width:65ch}
-@media(max-width:800px){.profile-section{grid-template-columns:1fr}.career-item{grid-template-columns:30px 1fr;gap:8px 14px}.career-period{grid-column:2}.career-role{grid-column:2}}
-@media(max-width:600px){.skill-grid,.education-grid{grid-template-columns:1fr}.career-item{padding:23px 0}}
+  .intro { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px clamp(32px, 5vw, 80px); align-items: end; }
+  .intro img { width: 100%; max-width: 340px; height: auto; justify-self: end; }
+  .dated { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 4px 24px; }
+  .dated > p { margin-top: 0; }
+  .skills > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 4px 24px; padding-block: 20px; border-top: 1px solid var(--line); }
+  dt { font-weight: 600; line-height: 1.5; }
+  @media (max-width: 820px) {
+    .intro { grid-template-columns: minmax(0, 1fr); }
+    .intro img { justify-self: start; max-width: 260px; }
+  }
+  @media (max-width: 640px) {
+    .dated, .skills > div { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

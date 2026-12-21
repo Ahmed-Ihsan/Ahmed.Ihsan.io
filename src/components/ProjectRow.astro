@@ -1,0 +1,33 @@
+---
+import type { Project } from "../data";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+<li class="project">
+  <div>
+    <h3>{project.name}</h3>
+    <p class="soft status">{project.status}</p>
+  </div>
+  <div class="body">
+    <p class="summary">{project.summary}</p>
+    <p>{project.details}</p>
+    <p class="soft">{project.stack.join(", ")}</p>
+    <div class="row-links">
+      {project.href
+        ? <a href={project.href}>{project.name} on GitHub</a>
+        : <span class="soft private">Private code, shown on request</span>}
+    </div>
+  </div>
+</li>
+
+<style>
+  .project { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 12px 40px; }
+  .status { font-size: 0.95rem; }
+  .body .summary { margin-top: 0; font-size: 1.1875rem; font-weight: 450; line-height: 1.5; }
+  .private { font-weight: 350; font-size: 0.95rem; }
+  @media (max-width: 1000px) { .project { grid-template-columns: minmax(0, 1fr); } }
+</style>

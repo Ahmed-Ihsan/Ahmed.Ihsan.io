@@ -1,15 +1,14 @@
 ---
+import PageHead from "../components/PageHead.astro";
 import Base from "../layouts/Base.astro";
 import { profile } from "../data";
 
 const topics = ["Detection engineering", "Network security research", "Applied machine learning", "Backend and full-stack software"];
 ---
 <Base hasContactFooter={false} title="Contact Ahmed Ihsan" description="Email Ahmed Ihsan about AI security, detection engineering, research or software work.">
-  <header class="wrap page-head">
-    <h1>Contact</h1>
-    <p>Email is the best way to reach me. I am in Baghdad and open to remote work.</p>
+  <PageHead title="Contact" intro="Email is the best way to reach me. I am in Baghdad and open to remote work." picture="still-lights">
     <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
-  </header>
+  </PageHead>
   <section class="wrap section split">
     <h2>Good reasons to write</h2>
     <ul class="rows">

@@ -235,3 +235,13 @@ export const education = [
   { title: "Kaggle", detail: "Kaggle Notebooks Expert profile with competition and notebook activity." },
   { title: "Languages", detail: "Arabic (native); English (intermediate)." },
 ];
+
+/** The six projects met inside the ziggurat. Each one hangs there as an object from ancient Mesopotamia that did a related job. */
+export const showcase = [
+  { project: "mini-NIDS", caption: "A city gate. All traffic passes one point, so the unusual stands out.", file: "gatehouse", hasCore: true, turn: -0.5, tilt: 0.2, size: 1 },
+  { project: "HybridIDS", caption: "Double walls, as in Babylon. What slips past the first meets the second.", file: "double-wall", hasCore: true, turn: 0.1, tilt: 0.62, size: 1.08 },
+  { project: "WebTesterV7", caption: "A cylinder seal. Rolled over wet clay, it showed whether a door had been opened.", file: "seal", hasCore: false, turn: 0.5, tilt: 0.14, size: 1.12 },
+  { project: "LTar", caption: "A law stele. This one carries a legal glossary, English on the left and Arabic on the right.", file: "stele", hasCore: false, turn: -0.42, tilt: 0.02, size: 1.16 },
+  { project: "DeskPilot", caption: "An eye idol, after those found at Tell Brak. It sees the screen and keeps it to itself.", file: "idol", hasCore: false, turn: 0.42, tilt: 0.02, size: 1.2 },
+  { project: "Project Management MVP", caption: "A clay tablet. Early writing kept lists like this one: tasks, people and what was still owed.", file: "tablet", hasCore: false, turn: -0.4, tilt: -0.08, size: 1.2 },
+];

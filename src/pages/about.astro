@@ -1,20 +1,18 @@
 ---
+import PageHead from "../components/PageHead.astro";
 import Base from "../layouts/Base.astro";
 import { education, experience, skillGroups } from "../data";
 
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="About Ahmed Ihsan" description="Experience, skills and education of Ahmed Ihsan, a software engineer in Baghdad working on AI and network security.">
-  <header class="wrap page-head intro">
-    <div>
-      <h1>About</h1>
-      <p>I am a software engineer in Baghdad. I work on network intrusion detection, anomaly detection and the engineering that makes models reliable, and I build full-stack applications and offline AI tools.</p>
-    </div>
-    <img src={base + "media/portrait.webp"} width="472" height="590" alt="Ahmed Ihsan in a black suit and tie" />
-  </header>
+  <PageHead title="About" intro="I am a software engineer in Baghdad. I work on network intrusion detection, anomaly detection and the engineering that makes models reliable, and I build full-stack applications and offline AI tools." picture="still-dawn" />
 
   <section class="wrap section split">
-    <h2>Experience</h2>
+    <div>
+      <h2>Experience</h2>
+      <img class="portrait" src={base + "media/portrait.webp"} width="472" height="590" alt="Ahmed Ihsan in a black suit and tie" />
+    </div>
     <ol class="rows">
       {experience.map(({ period, role, points }) => (
         <li class="dated">
@@ -44,15 +42,13 @@ const base = import.meta.env.BASE_URL;
 </Base>
 
 <style>
-  .intro { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px clamp(32px, 5vw, 80px); align-items: end; }
-  .intro img { width: 100%; max-width: 340px; height: auto; justify-self: end; }
+  .portrait { width: min(100%, 300px); height: auto; margin-top: 28px; }
   .dated { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 4px 24px; }
   .dated > p { margin-top: 0; }
   .skills > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 4px 24px; padding-block: 20px; border-top: 1px solid var(--line); }
   dt { font-weight: 600; line-height: 1.5; }
   @media (max-width: 820px) {
-    .intro { grid-template-columns: minmax(0, 1fr); }
-    .intro img { justify-self: start; max-width: 260px; }
+    .portrait { max-width: 220px; }
   }
   @media (max-width: 640px) {
     .dated, .skills > div { grid-template-columns: minmax(0, 1fr); }

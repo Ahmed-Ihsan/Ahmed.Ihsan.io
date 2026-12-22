@@ -1,4 +1,5 @@
 ---
+import PageHead from "../../components/PageHead.astro";
 import Base from "../../layouts/Base.astro";
 
 const principles = [
@@ -10,10 +11,7 @@ const principles = [
 ];
 ---
 <Base title="Engineering, Ahmed Ihsan" description="How Ahmed Ihsan designs, tests and reports on AI, security and software systems.">
-  <header class="wrap page-head">
-    <h1>Engineering</h1>
-    <p>How a research idea becomes software someone can depend on.</p>
-  </header>
+  <PageHead title="Engineering" intro="How a research idea becomes software someone can depend on." picture="still-open" />
   <section class="wrap section split">
     <div>
       <h2>How I make decisions</h2>

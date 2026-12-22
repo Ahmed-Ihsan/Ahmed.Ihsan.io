@@ -1,4 +1,5 @@
 ---
+import PageHead from "../../components/PageHead.astro";
 import Base from "../../layouts/Base.astro";
 import { research } from "../../data";
 
@@ -10,10 +11,7 @@ const standards = [
 ];
 ---
 <Base title="Research, Ahmed Ihsan" description="Research questions in network anomaly detection, graph models and detector robustness.">
-  <header class="wrap page-head">
-    <h1>Research</h1>
-    <p>Open questions in network intrusion detection. Findings are kept apart from hypotheses, and the limits stay visible.</p>
-  </header>
+  <PageHead title="Research" intro="Open questions in network intrusion detection. Findings are kept apart from hypotheses, and the limits stay visible." picture="still-stairs" />
   <section class="wrap section split">
     <h2>What I am asking</h2>
     <ul class="rows">

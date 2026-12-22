@@ -1,4 +1,5 @@
 ---
+import PageHead from "../../components/PageHead.astro";
 import Base from "../../layouts/Base.astro";
 import ProjectRow from "../../components/ProjectRow.astro";
 import { projectGroups, projects } from "../../data";
@@ -11,10 +12,7 @@ const notes: Record<(typeof projectGroups)[number], string> = {
 };
 ---
 <Base title="Projects, Ahmed Ihsan" description="Network security, offline AI, business systems and computer vision projects by Ahmed Ihsan.">
-  <header class="wrap page-head">
-    <h1>Projects</h1>
-    <p>Each one says how far along it is and whether the code is public. A status describes the work today, not a claim that it is ready for production.</p>
-  </header>
+  <PageHead title="Projects" intro="Each one says how far along it is and whether the code is public. A status describes the work today, not a claim that it is ready for production." picture="still-above" />
   {projectGroups.map((group) => (
     <section class="wrap section split">
       <div>

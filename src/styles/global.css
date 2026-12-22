@@ -4,24 +4,14 @@
 
 :root {
   color-scheme: light;
-  --ink: #1d2b36;
+  --ink: #1a232e;
   --ink-soft: #5a6872;
-  --page: #f6f7f6;
-  --line: #d3dadb;
+  --page: #f4f6f8;
+  --line: #d2d9e0;
   --accent: #b83a24;
   /* The footer band. */
-  --band: #1d2b36;
+  --band: #141b24;
   --band-ink: #eef1f0;
-  /* The opening: an ink landscape on paper. Vermilion is only ever an alert. */
-  --scene-paper: #e9edec;
-  --scene-foot: #dfe6e6;
-  --scene-slope: #8fa5af;
-  --scene-peak: #21394a;
-  --scene-line: #1d2b36;
-  --scene-quiet: #3b4e5b;
-  --scene-quiet-on-peak: #cfdadd;
-  --scene-alert: #c23a22;
-  --scene-undecided: #8b9aa3;
   --gutter: clamp(20px, 5vw, 72px);
   --section-gap: clamp(72px, 10vw, 136px);
   font-family: "Alexandria Variable", system-ui, sans-serif;
@@ -51,10 +41,6 @@ a:hover { text-decoration-thickness: 2px; }
 
 .wrap { width: min(100% - var(--gutter) * 2, 1240px); margin-inline: auto; }
 .on-band { background: var(--band); color: var(--band-ink); }
-
-.page-head { padding-block: clamp(56px, 9vw, 120px) clamp(48px, 7vw, 88px); }
-.page-head h1 { max-width: 15ch; font-size: clamp(2.6rem, 6.4vw, 5.25rem); letter-spacing: -0.045em; line-height: 1.02; }
-.page-head p { max-width: 56ch; margin-top: 28px; color: var(--ink-soft); font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.6; }
 
 /* A heading on the left, its content on the right. Every inner section uses it. */
 .section { padding-bottom: var(--section-gap); }

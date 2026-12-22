@@ -1,34 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
-import ProjectRow from "../components/ProjectRow.astro";
-import TerrainStage from "../components/TerrainStage.astro";
-import { projects } from "../data";
+import Journey from "../components/Journey.astro";
 
 const base = import.meta.env.BASE_URL;
-const FEATURED = ["WebTesterV7", "LTar", "DeskPilot", "Project Management MVP"];
-const featured = FEATURED.map((name) => projects.find((project) => project.name === name)!);
 ---
 <Base
-  isOverStage
   title="Ahmed Ihsan, software engineer for AI and network security"
   description="Ahmed Ihsan builds machine-learning systems that detect attacks on networks, along with offline AI agents and full-stack products. Based in Baghdad, Iraq."
 >
-  <TerrainStage />
+  <Journey />
 
   <section class="wrap section split first">
-    <div>
-      <h2>More of what I build</h2>
-      <p class="split-note">Security tools, AI that runs offline, and business software in Arabic.</p>
-      <p class="split-note"><a href={base + "projects/"}>All {projects.length} projects</a></p>
-    </div>
-    <ul class="rows">
-      {featured.map((project) => (
-        <ProjectRow project={project} />
-      ))}
-    </ul>
-  </section>
-
-  <section class="wrap section split">
     <img class="portrait" src={base + "media/portrait.webp"} width="472" height="590" loading="lazy" alt="Ahmed Ihsan in a black suit and tie" />
     <div class="about">
       <h2>I started with robots and sensors in 2018. Now I work on the networks that connect them.</h2>

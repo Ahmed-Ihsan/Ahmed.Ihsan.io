@@ -5,13 +5,11 @@ import { profile } from "../data";
 interface Props {
   title: string;
   description: string;
-  /** The header sits on top of the 3D stage instead of on the page. */
-  isOverStage?: boolean;
   /** The contact page already shows this information. */
   hasContactFooter?: boolean;
 }
 
-const { title, description, isOverStage = false, hasContactFooter = true } = Astro.props;
+const { title, description, hasContactFooter = true } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
 const links = [
@@ -23,6 +21,7 @@ const links = [
 ];
 const withoutSlash = (path: string) => path.replace(/\/+$/, "");
 const isCurrent = (slug: string) => withoutSlash(Astro.url.pathname) === withoutSlash(base + slug);
+const isHome = isCurrent("");
 const shareImage = new URL(base + "media/share.jpg", Astro.site);
 ---
 <!doctype html>
@@ -30,7 +29,7 @@ const shareImage = new URL(base + "media/share.jpg", Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={isOverStage ? "#e9edec" : "#f6f7f6"} />
+    <meta name="theme-color" content="#11171f" />
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -42,9 +41,9 @@ const shareImage = new URL(base + "media/share.jpg", Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class:list={["site-header", { "over-stage": isOverStage }]}>
+    <header class="site-header">
       <div class="wrap header-inner">
-        <a class="home-link" href={base} aria-current={isOverStage ? "page" : undefined}>Ahmed Ihsan</a>
+        <a class="home-link" href={base} aria-current={isHome ? "page" : undefined}>Ahmed Ihsan</a>
         <nav aria-label="Main">
           <ul>
             {links.map(({ label, slug }) => (
@@ -82,7 +81,7 @@ const shareImage = new URL(base + "media/share.jpg", Astro.site);
   .skip-link { position: absolute; left: 16px; top: -80px; z-index: 100; padding: 10px 16px; background: var(--ink); color: #fff; }
   .skip-link:focus { top: 12px; }
 
-  .over-stage { position: absolute; inset: 0 0 auto; z-index: 10; color: var(--ink); }
+  .site-header { position: absolute; inset: 0 0 auto; z-index: 10; color: #f3f5f7; }
   .header-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; padding-block: 26px; }
   .home-link { font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
   nav ul { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 2.4vw, 34px); }

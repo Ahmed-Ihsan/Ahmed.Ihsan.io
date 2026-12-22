@@ -9,15 +9,30 @@ npm install
 npm run dev
 ```
 
-## The terrain on the home page
+## The 3D journey on the home page
 
-`src/terrain/` draws the 3D scene with Three.js. The hills are a density map of normal traffic, and each piece is one simulated network flow.
+A ziggurat stands in still water before dawn. Lights cross the water like network flows, and the ones that look like attacks turn red and stop. Scrolling leads inside, where each main project is an object from ancient Mesopotamia, and out again at first light.
 
-- `field.ts`: the density, the simulated flows and the alert rule. No 3D code.
-- `contours.ts`: turns the density into terrace outlines.
-- `model.ts`, `pieces.ts`, `scene.ts`: the terrain, the moving pieces, and the camera.
+`src/scene/` draws it with Three.js:
 
-`npm test` checks the first two. Visitors who ask for reduced motion get a still scene, and browsers without WebGL get a picture (`public/media/terrain-still.webp`).
+- `journey.ts`: which moment of the journey a scroll position means. No 3D code.
+- `landscape.ts`, `hall.ts`: the outside and the inside. `air.ts` holds the sky, mist and light they share.
+- `finish.ts`: bloom, lens rush, tone and grain.
+- `quality.ts`: lowers detail on slow devices. The slowest only move with the scroll.
+- `mesh.ts`: unpacks the `.mesh` files.
+
+All light is computed beforehand in Blender and stored in `public/scene/`, so visitors' devices do very little work. To rebuild those files:
+
+```bash
+python3 art/terrain.py                            # sculpt the ground (needs PyTorch)
+blender -b --python art/landscape.py              # build the ziggurat, bake its light
+node art/engravings.mjs                           # draw the carvings (needs playwright-core and Chrome)
+blender -b --python art/artefacts.py              # carve and bake the six pieces
+python3 art/pack.py                               # write public/scene/
+node art/stills.mjs http://localhost:4321/Ahmed.Ihsan.io/   # retake the pictures from a running build
+```
+
+`npm test` checks the journey, the quality steps and the mesh files. Visitors who ask for reduced motion, and browsers without WebGL 2, get the same words beside still pictures.
 
 ## Production build
 

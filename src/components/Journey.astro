@@ -1,0 +1,205 @@
+---
+import { profile, projects, showcase } from "../data";
+
+const base = import.meta.env.BASE_URL;
+const assets = `${base}scene/`;
+/** In screen heights; the page and the scene both read these. */
+const lengths = { wayIn: 2.4, perPiece: 1.7, wayOut: 2.3 };
+const pieces = showcase.map((piece) => ({ ...piece, project: projects.find(({ name }) => name === piece.project)! }));
+const specs = showcase.map(({ file, hasCore, turn, tilt, size }) => ({ file, hasCore, turn, tilt, size }));
+const COUNTED: Record<number, string> = { 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight" };
+const rest = projects.length - pieces.length;
+---
+<div class="journey" data-assets={assets} data-specs={JSON.stringify(specs)} data-lengths={JSON.stringify(lengths)}>
+  <div class="view">
+    <picture>
+      <source media="(max-aspect-ratio: 19/20)" srcset={`${assets}still-opening-phone.webp`} width="860" height="1864" />
+      <img class="poster" src={`${assets}still-opening.webp`} width="1600" height="1000" alt="" fetchpriority="high" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div class="controls"><button class="motion" type="button" hidden>Pause motion</button></div>
+
+  <div class="steps">
+    <section class="opening" style={`--length: ${lengths.wayIn}`}>
+      <div class="wrap copy">
+        <h1>{profile.name}<span lang="ar" dir="rtl">{profile.arabicName}</span></h1>
+        <p class="claim">I build machine-learning systems that detect attacks on networks.</p>
+        <p class="links"><a class="button" href={`${base}projects/`}>See all projects</a><a href={`mailto:${profile.email}`}>Email me</a></p>
+        <p class="note">Each light on the water is a simulated network flow on its way to the gate. The ones that turn red look like attacks, and they are stopped.</p>
+      </div>
+    </section>
+
+    {pieces.map(({ project, caption, file }) => (
+      <section class="piece" style={`--length: ${lengths.perPiece}`} aria-label={project.name}>
+        <div class="wrap copy">
+          <img class="still" src={`${assets}still-${file}.webp`} width="900" height="900" loading="lazy" alt="" />
+          <div class="words">
+            <h2>{project.name}</h2>
+            <p class="summary">{project.summary}</p>
+            <p>{project.details}</p>
+            <p class="stack">{project.stack.join(", ")}</p>
+            {project.href ? <p><a href={project.href}>{project.name} on GitHub</a></p> : <p class="stack">Private code, shown on request</p>}
+          </div>
+          <p class="caption">{caption}</p>
+        </div>
+      </section>
+    ))}
+
+    <section class="return" style={`--length: ${lengths.wayOut}`}>
+      <div class="wrap copy">
+        <h2>{COUNTED[rest] ?? rest} more projects are outside these walls</h2>
+        <p>Clinic, pharmacy and inventory systems, a botnet classifier, photo forgery detection and a space game.</p>
+        <p class="links"><a class="button" href={`${base}projects/`}>See all projects</a><a href={`${base}about/`}>About me</a></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  import type { Moment } from "../scene/journey";
+
+  const journey = document.querySelector<HTMLElement>(".journey")!;
+  const view = journey.querySelector<HTMLElement>(".view")!;
+  const canvas = journey.querySelector("canvas")!;
+  const button = journey.querySelector<HTMLButtonElement>(".motion")!;
+  const pieces = [...journey.querySelectorAll<HTMLElement>(".piece .copy")];
+  const lastWords = journey.querySelector<HTMLElement>(".return .copy")!;
+
+  const show = (element: HTMLElement, isShown: boolean) => element.classList.toggle("is-near", isShown);
+  const showWords = ({ place, along, isReturn }: Moment) => {
+    pieces.forEach((piece, index) => show(piece, place === "inside" && Math.abs(along - index) < 0.16));
+    show(lastWords, isReturn && along > 0.36);
+  };
+
+  async function begin() {
+    const { Stage } = await import("../scene/stage");
+    const stage = await Stage.create({
+      canvas,
+      assets: journey.dataset.assets!,
+      pieces: JSON.parse(journey.dataset.specs!),
+      lengths: JSON.parse(journey.dataset.lengths!),
+      onMoment: showWords,
+    });
+    const screens = () => -journey.getBoundingClientRect().top / view.clientHeight;
+    const fit = () => { stage.resize(view.clientWidth, view.clientHeight); stage.scrollTo(screens(), true); };
+    new ResizeObserver(fit).observe(view);
+    fit();
+    if (screens() > 0.2) stage.skipArrival();
+    // Tabbing to a link that belongs to another piece travels there.
+    journey.querySelectorAll<HTMLElement>(".piece").forEach((piece) => piece.addEventListener("focusin", () => {
+      if (!piece.querySelector(".is-near")) scrollTo({ top: piece.offsetTop + journey.offsetTop + (piece.clientHeight - 1) / 2 });
+    }));
+    const ending = journey.querySelector<HTMLElement>(".return")!;
+    ending.addEventListener("focusin", () => {
+      if (!lastWords.classList.contains("is-near")) scrollTo({ top: ending.offsetTop + journey.offsetTop + view.clientHeight });
+    });
+    addEventListener("scroll", () => stage.scrollTo(screens()), { passive: true });
+    if (matchMedia("(hover: hover)").matches) {
+      addEventListener("pointermove", ({ clientX, clientY }) => {
+        stage.pointAt({ x: (clientX / innerWidth) * 2 - 1, y: 1 - (clientY / innerHeight) * 2 });
+      }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", () => stage.pointAt(null));
+    }
+
+    let isPaused = false, isInView = true;
+    const settle = () => (isInView && !document.hidden ? stage.start() : stage.stop());
+    new IntersectionObserver(([entry]) => { isInView = entry!.isIntersecting; settle(); }).observe(view);
+    document.addEventListener("visibilitychange", settle);
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      isPaused = !isPaused;
+      stage.setAmbient(!isPaused);
+      button.textContent = isPaused ? "Resume motion" : "Pause motion";
+    });
+    canvas.addEventListener("webglcontextlost", () => { stage.stop(); standStill(); });
+    // For the stills in art/: draws an exact moment on request.
+    Object.assign(window, { drawStage: (at: number, seconds: number) => { stage.stop(); stage.drawAt(at, seconds); } });
+    requestAnimationFrame(() => journey.classList.add("is-live"));
+  }
+
+  /** Without 3D the same words stand beside still pictures. */
+  function standStill() {
+    journey.classList.remove("is-moving", "is-live");
+  }
+
+  const canDraw = !!document.createElement("canvas").getContext("webgl2") && "DecompressionStream" in window;
+  if (canDraw && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    journey.classList.add("is-moving");
+    begin().catch((error) => { console.error("The 3D scene could not start.", error); standStill(); });
+  }
+</script>
+
+<style>
+  .journey { position: relative; background: #11171f; color: #f3f5f7; --quiet: #e0e6ed; }
+  .view { position: absolute; inset: 0 0 auto; height: 100svh; overflow: hidden; }
+  .poster, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  canvas { opacity: 0; }
+  .is-live canvas { opacity: 1; transition: opacity 0.9s ease; }
+  .steps { position: relative; }
+
+  h1 { font-size: clamp(3rem, 7.4vw, 6.6rem); font-weight: 300; letter-spacing: -0.05em; line-height: 0.98; }
+  h1 span { display: block; margin-top: 0.12em; font-family: "Aref Ruqaa", serif; font-size: 0.68em; letter-spacing: 0; line-height: 1.3; text-align: left; }
+  h2 { max-width: 14ch; font-size: clamp(2.3rem, 4.6vw, 4rem); font-weight: 300; letter-spacing: -0.045em; line-height: 1.02; }
+  .copy { display: grid; }
+  .copy p { max-width: 44ch; margin-top: 18px; color: var(--quiet); }
+  .copy .claim, .copy .summary { max-width: 27ch; color: #f3f5f7; font-size: clamp(1.2rem, 1.75vw, 1.5rem); font-weight: 350; line-height: 1.42; }
+  .copy .stack { font-size: 0.95rem; }
+  .copy .links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 30px; color: #f3f5f7; font-weight: 500; }
+  .button { padding: 13px 22px; background: #f3f5f7; color: #151d27; text-decoration: none; }
+  .button:hover { background: #fff; text-decoration: underline; }
+  .journey a:focus-visible, .motion:focus-visible { outline-color: #fff; }
+  .opening .copy { min-height: 100svh; align-content: end; padding-block: 120px 44px; }
+  .opening { position: relative; }
+  .opening::before { content: ""; position: absolute; inset: 0 0 auto; height: 160svh; background: linear-gradient(90deg, rgb(13 19 27 / 0.62), rgb(13 19 27 / 0.44) 30%, transparent 58%); mask-image: linear-gradient(#000 60%, transparent); }
+  .opening .copy { position: relative; }
+  .opening .claim { margin-top: 26px; }
+  .opening .note { max-width: 46ch; margin-top: clamp(36px, 9vh, 96px); font-size: 0.95rem; line-height: 1.6; }
+  .controls { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .motion { position: sticky; top: calc(100svh - 72px); display: block; margin: calc(100svh - 72px) max(var(--gutter), (100% - 1240px) / 2) 0 auto; padding: 6px 12px; border: 0; background: rgb(13 19 27 / 0.62); pointer-events: auto; color: var(--quiet); font: inherit; font-size: 0.95rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; cursor: pointer; }
+  .motion[hidden] { display: none; }
+  .motion:hover { color: #fff; }
+
+  /* Still version: words next to pictures, in ordinary page flow. */
+  .piece .copy, .return .copy { padding-block: clamp(56px, 8vw, 104px); }
+  .still { width: 100%; max-width: 520px; height: auto; }
+  .caption { font-size: 0.95rem; line-height: 1.55; }
+  @media (min-width: 821px) {
+    .piece .copy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 6vw; align-items: center; }
+    .piece .words { grid-area: 1 / 1; }
+    .piece .still { grid-area: 1 / 2; }
+    .piece .caption { grid-area: 2 / 2; }
+  }
+
+  /* Moving version: the view stays put while the words pass over it. */
+  .is-moving .view { position: sticky; inset: 0 auto auto; }
+  .is-moving .steps { margin-top: -100svh; pointer-events: none; }
+  .is-moving .steps :is(a, p, h1, h2) { pointer-events: auto; }
+  .is-moving section { height: calc(var(--length) * 100svh); }
+  .is-moving .still { display: none; }
+  .is-moving :is(.piece, .return) .copy { height: 100svh; padding-block: 0; align-content: center; }
+  .is-moving .piece .copy { position: fixed; inset: 0; }
+  .is-moving .return .copy { position: sticky; top: 0; }
+  .is-moving .return .copy::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 50%; width: 100vw; translate: -50% 0; opacity: 0; background: linear-gradient(90deg, rgb(13 19 27 / 0.78), rgb(13 19 27 / 0.6) 32%, transparent 64%); transition: opacity 0.6s ease; }
+  .is-moving .return .is-near.copy::before { opacity: 1; }
+  .is-moving :is(.piece, .return) .copy > * { opacity: 0; translate: 0 18px; transition: opacity 0.35s ease, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .is-moving :is(.piece, .return) .copy:not(.is-near) :is(a, p, h2) { pointer-events: none; }
+  .is-moving .steps .is-near.copy > * { opacity: 1; translate: 0 0; }
+  .is-moving .steps .is-near.copy > .caption { transition-delay: 0.14s; }
+  @media (min-width: 821px) {
+    .is-moving .piece .copy { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .is-moving .caption { position: absolute; right: 0; bottom: 84px; width: min(22rem, 42%); text-align: right; }
+  }
+  @media (max-width: 820px) {
+    .is-moving :is(.piece, .return) .copy { align-content: end; padding-bottom: 74px; }
+    .is-moving .piece .words > p:not(.summary):not(.stack):not(:last-child) { display: none; }
+    .is-moving .caption { margin-top: 14px; }
+    .motion { top: calc(100svh - 52px); margin-top: calc(100svh - 52px); }
+    .opening::before { background: linear-gradient(transparent 38svh, rgb(13 19 27 / 0.84) 66svh, rgb(13 19 27 / 0.7) 100svh, transparent 150svh); mask-image: none; }
+    .is-moving .return .copy::before { background: linear-gradient(transparent 38%, rgb(13 19 27 / 0.8) 68%); }
+    .opening .copy { padding-bottom: 72px; }
+    .opening .note { margin-top: 34px; font-size: 0.875rem; }
+    .copy p { margin-top: 12px; }
+  }
+</style>
